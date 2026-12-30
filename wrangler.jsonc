@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mohamed",
+  "name": "m",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-17",
   "observability": {
@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "mohamed-site-db",
-      "database_id": "7cf6b954-af4a-406c-b03f-95b09604e95b"
+      "database_id": "c53e840d-e5a3-40c6-b7fc-7f1f6ac9b285"
     }
   ]
 }

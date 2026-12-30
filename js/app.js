@@ -624,12 +624,32 @@
     }, { passive: true });
 
     $("#toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    let wasDesktop = window.innerWidth > 1060;
+    window.addEventListener("resize", () => {
+      const isDesktop = window.innerWidth > 1060;
+      if (isDesktop !== wasDesktop) {
+        wasDesktop = isDesktop;
+        if (isDesktop) closeMenu();
+      }
+    }, { passive: true });
+
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onScheme = (e) => {
+        if (localStorage.getItem("theme")) return;
+        document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light");
+        syncThemeColor();
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onScheme);
+      else if (mq.addListener) mq.addListener(onScheme);
+    }
   }
 
   function syncThemeColor() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0c1424" : "#17357f");
+    if (meta) meta.setAttribute("content", dark ? "#070d1b" : "#132f79");
   }
 
   function updateProgress() {

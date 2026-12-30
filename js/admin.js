@@ -130,6 +130,27 @@
     state.media = mediaRes.media || [];
     state.comments = commentsRes.comments || [];
     state.menu = { nav: menuRes.nav || [], footer: menuRes.footer || [] };
+    applyAdminLogo(state.settings.logoUrl);
+  }
+
+  function applyAdminLogo(url) {
+    const src = url || "img/logo.jpg";
+    ["#loginLogo", "#sidebarLogo"].forEach((sel) => {
+      const img = $(sel);
+      if (img) img.src = src;
+    });
+    const fav = document.querySelector('link[rel="icon"]');
+    if (fav) fav.href = src;
+  }
+
+  async function loadPublicBranding() {
+    try {
+      const res = await fetch("/api/content", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const url = data && data.settings && data.settings.logoUrl;
+      if (url) applyAdminLogo(url);
+    } catch (e) { /* keep default logo */ }
   }
 
   /* ---------------- Helpers ---------------- */
@@ -1262,6 +1283,7 @@
           },
         });
         state.settings = res.settings;
+        applyAdminLogo(res.settings.logoUrl);
         toast("تم حفظ المظهر");
       } catch (err) { toast(err.message, true); }
       finally { btn.disabled = false; }
@@ -1331,6 +1353,7 @@
       if (token && !$("#appView").hidden) route();
     });
 
+    loadPublicBranding();
     if (!token) {
       showLogin();
       return;

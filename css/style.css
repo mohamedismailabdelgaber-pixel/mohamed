@@ -728,3 +728,25 @@ html[data-theme="dark"] .site-footer { background: #070e1c; }
 }
 .main-nav.open a { padding: 14px 16px; border-radius: 12px; font-size: 1rem; }
 body.menu-open { overflow: hidden; }
+
+/* ---------- Post cover & comments ---------- */
+.post-hero img.post-cover { width: 100%; height: 100%; border-radius: 16px; object-fit: cover; background: transparent; padding: 0; box-shadow: none; }
+
+.comments { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--border); }
+.comments-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 16px; }
+.comments-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+.comment-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.comment-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 6px; }
+.comment-head strong { font-size: 0.92rem; }
+.comment-head span { color: var(--muted); font-size: 0.78rem; }
+.comment-item p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.comments-muted { color: var(--muted); font-size: 0.88rem; margin: 0; }
+.comment-form { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.comment-form h3 { font-size: 1rem; margin-bottom: 10px; }
+.comment-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.comment-form input, .comment-form textarea { width: 100%; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-family: inherit; font-size: 0.92rem; background: var(--surface); color: var(--text); outline: none; }
+.comment-form input:focus, .comment-form textarea:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px var(--primary-soft); }
+.comment-form textarea { resize: vertical; margin-bottom: 10px; }
+.comment-submit { border: none; border-radius: 11px; background: var(--primary); color: #fff; font-family: inherit; font-weight: 700; padding: 10px 20px; cursor: pointer; }
+.comment-submit:hover { background: var(--primary-2); }
+@media (max-width: 680px) { .comment-fields { grid-template-columns: 1fr; } }

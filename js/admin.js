@@ -11,6 +11,10 @@
     categories: [],
     settings: {},
     overview: null,
+    pages: [],
+    media: [],
+    comments: [],
+    menu: { nav: [], footer: [] },
     page: "dashboard",
   };
 
@@ -108,16 +112,24 @@
   }
 
   async function refreshAll() {
-    const [ov, postsRes, catsRes, settingsRes] = await Promise.all([
+    const [ov, postsRes, catsRes, settingsRes, pagesRes, mediaRes, commentsRes, menuRes] = await Promise.all([
       api("/api/admin/overview"),
       api("/api/admin/posts"),
       api("/api/admin/categories"),
       api("/api/admin/settings"),
+      api("/api/admin/pages"),
+      api("/api/admin/media"),
+      api("/api/admin/comments"),
+      api("/api/admin/menu"),
     ]);
     state.overview = ov;
     state.posts = postsRes.posts || [];
     state.categories = catsRes.categories || [];
     state.settings = settingsRes.settings || {};
+    state.pages = pagesRes.pages || [];
+    state.media = mediaRes.media || [];
+    state.comments = commentsRes.comments || [];
+    state.menu = { nav: menuRes.nav || [], footer: menuRes.footer || [] };
   }
 
   /* ---------------- Helpers ---------------- */
@@ -196,7 +208,7 @@
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-icon">${iconPost}</div>
-            <div><strong>${posts.length}</strong><span>إجمالي المقالات</span></div>
+            <div><strong>${posts.length}</strong><span>المقالات (${posts.filter((p) => p.status === "draft").length} مسودة)</span></div>
           </div>
           <div class="stat-card">
             <div class="stat-icon green">${iconCat}</div>
@@ -204,11 +216,11 @@
           </div>
           <div class="stat-card">
             <div class="stat-icon gold">${iconStar}</div>
-            <div><strong>${featured}</strong><span>مقالات مميزة</span></div>
+            <div><strong>${state.pages.length}</strong><span>الصفحات</span></div>
           </div>
           <div class="stat-card">
             <div class="stat-icon red">${iconClock}</div>
-            <div><strong>${minutes}</strong><span>دقيقة قراءة</span></div>
+            <div><strong>${state.comments.filter((c) => c.status === "pending").length}</strong><span>تعليقات بانتظار المراجعة</span></div>
           </div>
         </div>
 
@@ -286,7 +298,7 @@
           <div class="table-wrap">
             <table class="data" id="postsTable">
               <thead>
-                <tr><th>العنوان</th><th>القسم</th><th>التاريخ</th><th>القراءة</th><th>مميز</th><th>إجراءات</th></tr>
+                <tr><th>العنوان</th><th>القسم</th><th>التاريخ</th><th>الحالة</th><th>مميز</th><th>إجراءات</th></tr>
               </thead>
               <tbody>
                 ${[...state.posts].sort((a, b) => (a.date < b.date ? 1 : -1)).map((p) => `
@@ -294,7 +306,7 @@
                     <td class="td-title"><a href="#" data-edit="${esc(p.slug)}">${esc(p.title)}</a><span class="td-sub">${esc(p.slug)}</span></td>
                     <td>${catBadge(p.cat)}</td>
                     <td>${fmtDate(p.date)}</td>
-                    <td>${p.read} د</td>
+                    <td>${p.status === "draft" ? `<span class="badge badge-no">مسودة</span>` : `<span class="badge badge-yes">منشور</span>`}</td>
                     <td>${p.featured ? `<span class="badge badge-yes">مميز</span>` : `<span class="badge badge-no">عادي</span>`}</td>
                     <td>
                       <div class="td-actions">
@@ -302,7 +314,7 @@
                         <button class="btn btn-sm btn-danger" data-del="${esc(p.slug)}">حذف</button>
                       </div>
                     </td>
-                  </tr>`).join("") || `<tr><td colspan="6"><div class="empty"><h3>لا توجد مقالات</h3><p>ابدأ بإضافة أول مقال من زر «مقال جديد».</p></div></td></tr>`}
+                  </tr>`).join("") || `<tr><td colspan="7"><div class="empty"><h3>لا توجد مقالات</h3><p>ابدأ بإضافة أول مقال من زر «مقال جديد».</p></div></td></tr>`}
               </tbody>
             </table>
           </div>
@@ -361,6 +373,8 @@
       tags: [],
       excerpt: "",
       body: "",
+      status: "published",
+      cover: "",
     };
 
     openModal({
@@ -390,6 +404,18 @@
             <div class="field">
               <label for="pfRead">مدة القراءة (دقائق)</label>
               <input type="number" id="pfRead" min="1" max="120" value="${esc(p.read)}" />
+            </div>
+            <div class="field">
+              <label for="pfStatus">حالة النشر</label>
+              <select id="pfStatus">
+                <option value="published" ${p.status !== "draft" ? "selected" : ""}>منشور</option>
+                <option value="draft" ${p.status === "draft" ? "selected" : ""}>مسودة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pfCover">صورة الغلاف (رابط)</label>
+              <input id="pfCover" value="${esc(p.cover || "")}" dir="ltr" style="text-align:left" placeholder="/api/media/xxxx أو رابط صورة" />
+              <span class="hint">انسخ رابطًا من قسم «الوسائط» والصقه هنا.</span>
             </div>
             <div class="field full">
               <label for="pfExcerpt">الوصف المختصر</label>
@@ -437,6 +463,8 @@
         cat: $("#pfCat").value,
         date: $("#pfDate").value,
         read: parseInt($("#pfRead").value, 10) || 5,
+        status: $("#pfStatus").value,
+        cover: $("#pfCover").value.trim(),
         featured: $("#pfFeatured").checked,
         excerpt: $("#pfExcerpt").value.trim(),
         tags: $("#pfTags").value.split(",").map((t) => t.trim()).filter(Boolean),
@@ -727,12 +755,530 @@
     });
   }
 
+
+  /* ---------------- Pages ---------------- */
+
+  function renderPages() {
+    $("#content").innerHTML = `
+      <div class="content-wrap">
+        <div class="page-intro">
+          <div>
+            <h1>الصفحات</h1>
+            <p>صفحات ثابتة مثل «من نحن» و«سياسة الخصوصية»</p>
+          </div>
+          <button class="btn btn-primary" id="newPage">+ صفحة جديدة</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>العنوان</th><th>الرابط</th><th>الحالة</th><th>في القائمة</th><th>آخر تحديث</th><th>إجراءات</th></tr></thead>
+              <tbody>
+                ${state.pages.map((pg) => `
+                  <tr>
+                    <td class="td-title">${esc(pg.title)}</td>
+                    <td><span class="td-sub" style="margin:0">${esc(pg.slug)}</span></td>
+                    <td>${pg.status === "draft" ? `<span class="badge badge-no">مسودة</span>` : `<span class="badge badge-yes">منشورة</span>`}</td>
+                    <td>${pg.show_in_menu ? `<span class="badge badge-yes">نعم</span>` : `<span class="badge badge-no">لا</span>`}</td>
+                    <td>${fmtDate((pg.updated_at || "").slice(0, 10))}</td>
+                    <td><div class="td-actions">
+                      <button class="btn btn-sm btn-outline" data-page-edit="${esc(pg.slug)}">تعديل</button>
+                      <button class="btn btn-sm btn-danger" data-page-del="${esc(pg.slug)}">حذف</button>
+                    </div></td>
+                  </tr>`).join("") || `<tr><td colspan="6"><div class="empty"><h3>لا توجد صفحات</h3><p>أنشئ صفحة جديدة مثل «من نحن».</p></div></td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+
+    $("#newPage").addEventListener("click", () => openPageModal(null));
+    $$("[data-page-edit]").forEach((el) => el.addEventListener("click", () => {
+      const pg = state.pages.find((x) => x.slug === el.dataset.pageEdit);
+      if (pg) openPageModal(pg);
+    }));
+    $$("[data-page-del]").forEach((el) => el.addEventListener("click", () => {
+      const slug = el.dataset.pageDel;
+      const pg = state.pages.find((x) => x.slug === slug);
+      confirmDialog({
+        title: "حذف الصفحة",
+        text: `هل تريد حذف صفحة «${pg ? pg.title : slug}»؟`,
+        confirmLabel: "حذف",
+        onConfirm: async () => {
+          await api(`/api/admin/pages/${encodeURIComponent(slug)}`, { method: "DELETE" });
+          await refreshAll();
+          renderPages();
+          toast("تم حذف الصفحة");
+        },
+      });
+    }));
+  }
+
+  function openPageModal(page) {
+    const isEdit = !!page;
+    const pg = page || { slug: "", title: "", body: "", status: "published", show_in_menu: false, sort: 0 };
+    openModal({
+      title: isEdit ? "تعديل الصفحة" : "صفحة جديدة",
+      body: `
+        <form id="pageForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="gfTitle">عنوان الصفحة *</label>
+              <input id="gfTitle" required value="${esc(pg.title)}" placeholder="من نحن" />
+            </div>
+            <div class="field">
+              <label for="gfSlug">الرابط (Slug) *</label>
+              <input id="gfSlug" required value="${esc(pg.slug)}" dir="ltr" style="text-align:left" placeholder="about" pattern="[a-z0-9][a-z0-9-]{1,80}" />
+            </div>
+            <div class="field">
+              <label for="gfStatus">الحالة</label>
+              <select id="gfStatus">
+                <option value="published" ${pg.status !== "draft" ? "selected" : ""}>منشورة</option>
+                <option value="draft" ${pg.status === "draft" ? "selected" : ""}>مسودة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gfSort">الترتيب</label>
+              <input type="number" id="gfSort" value="${esc(pg.sort || 0)}" />
+            </div>
+            <div class="field full">
+              <div class="check-row">
+                <input type="checkbox" id="gfMenu" ${pg.show_in_menu ? "checked" : ""} />
+                <label for="gfMenu">إظهار الرابط في القائمة العلوية</label>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="gfBody">محتوى الصفحة (HTML مسموح)</label>
+              <textarea id="gfBody" class="code" rows="12">${esc(pg.body)}</textarea>
+            </div>
+          </div>
+        </form>`,
+      foot: `
+        <button class="btn btn-primary" id="savePage">${isEdit ? "حفظ" : "إنشاء الصفحة"}</button>
+        <button class="btn btn-ghost" id="cancelPage">إلغاء</button>`,
+    });
+    $("#cancelPage").addEventListener("click", closeModal);
+    $("#savePage").addEventListener("click", async () => {
+      const btn = $("#savePage");
+      const payload = {
+        title: $("#gfTitle").value.trim(),
+        slug: $("#gfSlug").value.trim().toLowerCase(),
+        status: $("#gfStatus").value,
+        sort: parseInt($("#gfSort").value, 10) || 0,
+        show_in_menu: $("#gfMenu").checked,
+        body: $("#gfBody").value,
+      };
+      if (!payload.title) return toast("عنوان الصفحة مطلوب", true);
+      if (!/^[a-z0-9][a-z0-9-]{1,80}$/.test(payload.slug)) return toast("الرابط (slug) غير صالح", true);
+      btn.disabled = true;
+      try {
+        if (isEdit) {
+          await api(`/api/admin/pages/${encodeURIComponent(page.slug)}`, { method: "PUT", body: payload });
+          toast("تم حفظ الصفحة");
+        } else {
+          await api("/api/admin/pages", { method: "POST", body: payload });
+          toast("تم إنشاء الصفحة");
+        }
+        await refreshAll();
+        closeModal();
+        renderPages();
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  /* ---------------- Media ---------------- */
+
+  function readFileBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("تعذّر قراءة الملف"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadMediaFile(file) {
+    if (file.size > 1_200_000) throw new Error("حجم الصورة يتجاوز 1.2 ميجابايت");
+    const dataUrl = await readFileBase64(file);
+    const res = await api("/api/admin/media", {
+      method: "POST",
+      body: { name: file.name, mime: file.type, data: dataUrl.split(",")[1] || "" },
+    });
+    return res.media;
+  }
+
+  function renderMedia() {
+    $("#content").innerHTML = `
+      <div class="content-wrap">
+        <div class="page-intro">
+          <div>
+            <h1>الوسائط</h1>
+            <p>رفع الصور واستخدامها في المقالات والصفحات وأغلفتها</p>
+          </div>
+          <div>
+            <input type="file" id="mediaInput" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml" multiple hidden />
+            <button class="btn btn-primary" id="uploadMediaBtn">+ رفع صور</button>
+          </div>
+        </div>
+        <div id="uploadStatus"></div>
+        <div class="media-grid" id="mediaGrid">
+          ${state.media.map((m) => `
+            <div class="media-card">
+              <div class="media-thumb"><img src="/api/media/${esc(m.id)}" alt="${esc(m.name)}" loading="lazy" /></div>
+              <div class="media-info">
+                <strong title="${esc(m.name)}">${esc(m.name)}</strong>
+                <small>${(m.size / 1024).toFixed(1)} ك.ب</small>
+              </div>
+              <div class="media-actions">
+                <button class="btn btn-sm btn-outline" data-copy-url="/api/media/${esc(m.id)}">نسخ الرابط</button>
+                <button class="btn btn-sm btn-danger" data-del-media="${esc(m.id)}">حذف</button>
+              </div>
+            </div>`).join("") || `<div class="empty" style="grid-column:1/-1"><h3>مكتبة الوسائط فارغة</h3><p>ارفع أول صورة لتظهر هنا.</p></div>`}
+        </div>
+      </div>`;
+
+    const input = $("#mediaInput");
+    $("#uploadMediaBtn").addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const status = $("#uploadStatus");
+      status.innerHTML = `<div class="panel" style="padding:12px 16px;margin-bottom:14px">جارٍ رفع ${files.length} صورة...</div>`;
+      let ok = 0, fail = 0;
+      for (const f of files) {
+        try { await uploadMediaFile(f); ok++; } catch (e) { fail++; toast(`${f.name}: ${e.message}`, true); }
+      }
+      input.value = "";
+      await refreshAll();
+      renderMedia();
+      if (ok) toast(`تم رفع ${ok} صورة${fail ? ` وفشل ${fail}` : ""}`);
+    });
+
+    $$("[data-copy-url]").forEach((btn) => btn.addEventListener("click", async () => {
+      const url = location.origin + btn.dataset.copyUrl;
+      try { await navigator.clipboard.writeText(url); toast("تم نسخ الرابط"); }
+      catch { toast(url); }
+    }));
+    $$("[data-del-media]").forEach((btn) => btn.addEventListener("click", () => {
+      const id = btn.dataset.delMedia;
+      confirmDialog({
+        title: "حذف الصورة",
+        text: "سيتم حذف الصورة نهائيًا ولن تظهر في المقالات التي تستخدم رابطها.",
+        confirmLabel: "حذف",
+        onConfirm: async () => {
+          await api(`/api/admin/media/${encodeURIComponent(id)}`, { method: "DELETE" });
+          await refreshAll();
+          renderMedia();
+          toast("تم حذف الصورة");
+        },
+      });
+    }));
+  }
+
+  /* ---------------- Comments ---------------- */
+
+  function renderComments() {
+    let filter = "all";
+    const draw = () => {
+      const list = state.comments.filter((c) => filter === "all" || c.status === filter);
+      const badge = (st) => st === "approved"
+        ? `<span class="badge badge-yes">معتمد</span>`
+        : st === "spam" ? `<span class="badge badge-no">مزعج</span>` : `<span class="badge" style="background:var(--warning-soft);color:var(--warning)">قيد المراجعة</span>`;
+      $("#content").innerHTML = `
+        <div class="content-wrap">
+          <div class="page-intro">
+            <div>
+              <h1>التعليقات</h1>
+              <p>مراجعة تعليقات الزوار والموافقة عليها أو حذفها</p>
+            </div>
+            <select id="commentFilter" class="toolbar-select">
+              <option value="all" ${filter === "all" ? "selected" : ""}>الكل (${state.comments.length})</option>
+              <option value="pending" ${filter === "pending" ? "selected" : ""}>قيد المراجعة (${state.comments.filter((c) => c.status === "pending").length})</option>
+              <option value="approved" ${filter === "approved" ? "selected" : ""}>المعتمدة (${state.comments.filter((c) => c.status === "approved").length})</option>
+              <option value="spam" ${filter === "spam" ? "selected" : ""}>المزعجة (${state.comments.filter((c) => c.status === "spam").length})</option>
+            </select>
+          </div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>الكاتب</th><th>التعليق</th><th>المقال</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                  ${list.map((c) => `
+                    <tr>
+                      <td class="td-title">${esc(c.name)}${c.email ? `<span class="td-sub">${esc(c.email)}</span>` : ""}</td>
+                      <td style="max-width:320px">${esc(c.body)}</td>
+                      <td>${c.post_title ? `<a href="#posts">${esc(c.post_title)}</a>` : `<span class="td-sub">${esc(c.post_slug)}</span>`}</td>
+                      <td>${fmtDate((c.created_at || "").slice(0, 10))}</td>
+                      <td>${badge(c.status)}</td>
+                      <td><div class="td-actions">
+                        ${c.status !== "approved" ? `<button class="btn btn-sm btn-outline" data-approve="${c.id}">اعتماد</button>` : ""}
+                        ${c.status !== "pending" ? `<button class="btn btn-sm btn-outline" data-pend="${c.id}">تعليق</button>` : ""}
+                        <button class="btn btn-sm btn-danger" data-del-comment="${c.id}">حذف</button>
+                      </div></td>
+                    </tr>`).join("") || `<tr><td colspan="6"><div class="empty"><h3>لا توجد تعليقات</h3><p>ستظهر تعليقات الزوار هنا لمراجعتها.</p></div></td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+
+      $("#commentFilter").addEventListener("change", (e) => { filter = e.target.value; draw(); });
+      const setStatus = async (id, status) => {
+        try {
+          await api(`/api/admin/comments/${id}`, { method: "PUT", body: { status } });
+          await refreshAll();
+          draw();
+          toast("تم تحديث حالة التعليق");
+        } catch (e) { toast(e.message, true); }
+      };
+      $$("[data-approve]").forEach((b) => b.addEventListener("click", () => setStatus(b.dataset.approve, "approved")));
+      $$("[data-pend]").forEach((b) => b.addEventListener("click", () => setStatus(b.dataset.pend, "pending")));
+      $$("[data-del-comment]").forEach((b) => b.addEventListener("click", () => {
+        confirmDialog({
+          title: "حذف التعليق",
+          text: "سيتم حذف التعليق نهائيًا.",
+          confirmLabel: "حذف",
+          onConfirm: async () => {
+            await api(`/api/admin/comments/${b.dataset.delComment}`, { method: "DELETE" });
+            await refreshAll();
+            draw();
+            toast("تم حذف التعليق");
+          },
+        });
+      }));
+    };
+    draw();
+  }
+
+  /* ---------------- Menu ---------------- */
+
+  function renderMenu() {
+    const rowHtml = (l = { label: "", href: "" }) => `
+      <div class="menu-row">
+        <input class="menu-label" placeholder="اسم الرابط (مثال: من نحن)" value="${esc(l.label)}" />
+        <input class="menu-href" placeholder="#/page/about أو https://..." value="${esc(l.href)}" dir="ltr" style="text-align:left" />
+        <button type="button" class="btn btn-sm btn-danger menu-remove">حذف</button>
+      </div>`;
+
+    $("#content").innerHTML = `
+      <div class="content-wrap">
+        <div class="page-intro">
+          <div>
+            <h1>القوائم</h1>
+            <p>التحكم في روابط القائمة العلوية والفوتر</p>
+          </div>
+        </div>
+
+        <div class="settings-card" style="max-width:920px">
+          <h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            القائمة العلوية
+            <button class="btn btn-sm btn-outline" id="addNavRow">+ إضافة رابط</button>
+          </h3>
+          <div id="navRows" class="menu-rows">
+            ${(state.menu.nav.length ? state.menu.nav : []).map(rowHtml).join("")}
+          </div>
+          <p class="hint" style="color:var(--muted);font-size:0.82rem;margin:8px 0 0">أمثلة: <code>#/</code> الرئيسية، <code>#/category/tech</code> قسم، <code>#/page/about</code> صفحة، أو رابط خارجي كامل.</p>
+
+          <hr style="border:none;border-top:1px dashed var(--border);margin:22px 0" />
+
+          <h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            روابط الفوتر
+            <button class="btn btn-sm btn-outline" id="addFooterRow">+ إضافة رابط</button>
+          </h3>
+          <div id="footerRows" class="menu-rows">
+            ${(state.menu.footer.length ? state.menu.footer : []).map(rowHtml).join("")}
+          </div>
+
+          <hr style="border:none;border-top:1px dashed var(--border);margin:22px 0" />
+
+          <div class="check-row">
+            <input type="checkbox" id="commentsEnabled" ${state.settings.commentsEnabled !== "0" ? "checked" : ""} />
+            <label for="commentsEnabled">تفعيل التعليقات على المقالات</label>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveMenu">حفظ القوائم</button>
+            <button class="btn btn-outline" id="resetMenu">إرجاع القائمة الافتراضية</button>
+          </div>
+        </div>
+      </div>`;
+
+    const bindRemove = (root) => $$(".menu-remove", root).forEach((b) => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = "1";
+      b.addEventListener("click", () => b.closest(".menu-row").remove());
+    });
+    const navRows = $("#navRows");
+    const footerRows = $("#footerRows");
+    bindRemove(navRows); bindRemove(footerRows);
+
+    $("#addNavRow").addEventListener("click", () => {
+      navRows.insertAdjacentHTML("beforeend", rowHtml());
+      bindRemove(navRows);
+    });
+    $("#addFooterRow").addEventListener("click", () => {
+      footerRows.insertAdjacentHTML("beforeend", rowHtml());
+      bindRemove(footerRows);
+    });
+
+    const collect = (root) => $$(".menu-row", root).map((r) => ({
+      label: r.querySelector(".menu-label").value.trim(),
+      href: r.querySelector(".menu-href").value.trim(),
+    })).filter((l) => l.label && l.href);
+
+    $("#saveMenu").addEventListener("click", async () => {
+      const btn = $("#saveMenu");
+      btn.disabled = true;
+      try {
+        const payload = {
+          nav: collect(navRows),
+          footer: collect(footerRows),
+          commentsEnabled: $("#commentsEnabled").checked,
+        };
+        const res = await api("/api/admin/menu", { method: "PUT", body: payload });
+        state.menu = { nav: res.nav || [], footer: res.footer || [] };
+        state.settings.commentsEnabled = res.commentsEnabled ? "1" : "0";
+        toast("تم حفظ القوائم");
+      } catch (e) { toast(e.message, true); }
+      finally { btn.disabled = false; }
+    });
+
+    $("#resetMenu").addEventListener("click", () => {
+      navRows.innerHTML = "";
+      footerRows.innerHTML = "";
+      collect($("#navRows"));
+      const defaults = [
+        { label: "الرئيسية", href: "#/" },
+        { label: "التقنية", href: "#/category/tech" },
+        { label: "إسلاميات", href: "#/category/islam" },
+        { label: "الصحة", href: "#/category/health" },
+        { label: "عن الموقع", href: "#/about" },
+        { label: "تواصل معنا", href: "#/contact" },
+      ];
+      navRows.innerHTML = defaults.map(rowHtml).join("");
+      bindRemove(navRows);
+      footerRows.innerHTML = "";
+      toast("تمت استعادة الافتراضي — اضغط حفظ");
+    });
+  }
+
+  /* ---------------- Appearance ---------------- */
+
+  function renderAppearance() {
+    const s = state.settings;
+    $("#content").innerHTML = `
+      <div class="content-wrap">
+        <div class="page-intro">
+          <div>
+            <h1>المظهر</h1>
+            <p>اللون الرئيسي للموقع وشعاره</p>
+          </div>
+        </div>
+        <div class="settings-card">
+          <form id="appearanceForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="apColor">اللون الرئيسي</label>
+                <div style="display:flex;gap:10px;align-items:center">
+                  <input type="color" id="apColor" value="${esc(/^#[0-9a-fA-F]{6}$/.test(s.primaryColor || "") ? s.primaryColor : "#1b3a8c")}" />
+                  <input type="text" id="apColorText" value="${esc(s.primaryColor || "#1b3a8c")}" dir="ltr" style="text-align:left" />
+                </div>
+                <span class="hint">يُطبّق على الأزرار والروابط والعناوين في الموقع كله.</span>
+              </div>
+              <div class="field">
+                <label>معاينة اللون</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span id="colorPreview" style="display:inline-block;width:64px;height:40px;border-radius:10px;background:${esc(s.primaryColor || "#1b3a8c")}"></span>
+                  <button type="button" class="btn btn-sm btn-outline" id="resetColor">الافتراضي</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label>شعار الموقع</label>
+                <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+                  <img src="${esc(s.logoUrl || "img/logo.jpg")}" alt="الشعار" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:#fff" />
+                  <div>
+                    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                    <button type="button" class="btn btn-outline btn-sm" id="uploadLogoBtn">رفع شعار جديد</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="removeLogo">إرجاع الشعار الأصلي</button>
+                    <p class="hint" style="margin-top:6px">PNG أو JPG أو WEBP أو SVG — بحد أقصى 1.2 ميجابايت. يُفضّل صورة مربعة.</p>
+                  </div>
+                </div>
+                <input type="hidden" id="apLogoUrl" value="${esc(s.logoUrl || "")}" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="saveAppearance">حفظ المظهر</button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+
+    const colorInput = $("#apColor");
+    const colorText = $("#apColorText");
+    const sync = (val) => {
+      if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+        colorInput.value = val;
+        colorText.value = val;
+        $("#colorPreview").style.background = val;
+      }
+    };
+    colorInput.addEventListener("input", (e) => sync(e.target.value));
+    colorText.addEventListener("input", (e) => sync(e.target.value));
+    $("#resetColor").addEventListener("click", () => sync("#1b3a8c"));
+
+    const logoFile = $("#logoFile");
+    $("#uploadLogoBtn").addEventListener("click", () => logoFile.click());
+    logoFile.addEventListener("change", async () => {
+      const f = logoFile.files && logoFile.files[0];
+      if (!f) return;
+      try {
+        const media = await uploadMediaFile(f);
+        $("#apLogoUrl").value = media.url;
+        const img = $(".settings-card img");
+        img.src = media.url;
+        toast("تم رفع الشعار — اضغط حفظ المظهر");
+      } catch (e) { toast(e.message, true); }
+      logoFile.value = "";
+    });
+    $("#removeLogo").addEventListener("click", () => {
+      $("#apLogoUrl").value = "";
+      $(".settings-card img").src = "img/logo.jpg";
+      toast("سيُعاد الشعار الأصلي بعد الحفظ");
+    });
+
+    $("#appearanceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#saveAppearance");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/admin/settings", {
+          method: "PUT",
+          body: {
+            primaryColor: $("#apColorText").value.trim(),
+            logoUrl: $("#apLogoUrl").value.trim(),
+          },
+        });
+        state.settings = res.settings;
+        toast("تم حفظ المظهر");
+      } catch (err) { toast(err.message, true); }
+      finally { btn.disabled = false; }
+    });
+  }
+
   /* ---------------- Router ---------------- */
 
   const PAGES = {
     dashboard: { title: "لوحة المعلومات", render: renderDashboard },
     posts: { title: "المقالات", render: renderPosts },
     categories: { title: "الأقسام", render: renderCategories },
+    pages: { title: "الصفحات", render: renderPages },
+    media: { title: "الوسائط", render: renderMedia },
+    comments: { title: "التعليقات", render: renderComments },
+    menu: { title: "القوائم", render: renderMenu },
+    appearance: { title: "المظهر", render: renderAppearance },
     settings: { title: "إعدادات الموقع", render: renderSettings },
     security: { title: "الأمان", render: renderSecurity },
   };

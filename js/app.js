@@ -7,6 +7,7 @@
 
   let CAT = {};
   let POST_MAP = {};
+  let PAGES = [];
   function rebuildIndex() {
     CAT = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
     POST_MAP = Object.fromEntries(POSTS.map((p) => [p.slug, p]));
@@ -50,9 +51,12 @@
 
   function postCard(p) {
     const c = catOf(p);
+    const thumbStyle = p.cover
+      ? `background:linear-gradient(rgba(8,18,42,.35),rgba(8,18,42,.35)), url('${esc(p.cover)}') center/cover no-repeat`
+      : `background:${gradientFor(p.cat)}`;
     return `
       <article class="post-card reveal">
-        <div class="post-thumb" style="background:${gradientFor(p.cat)}">
+        <div class="post-thumb" style="${thumbStyle}">
           <span>${esc(c.name)}</span>
         </div>
         <div class="post-card-body">
@@ -278,7 +282,7 @@
                 <span>· ${p.read} دقائق قراءة</span>
               </div>
               <div class="post-hero" style="background:${gradientFor(p.cat)}">
-                <img src="img/logo.jpg" alt="شعار محمد إسماعيل" />
+                ${p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" class="post-cover" />` : `<img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" />`}
               </div>
               <div class="post-content">${p.body}</div>
 
@@ -293,6 +297,22 @@
                 <a class="share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareText}">إكس</a>
                 <button class="share-btn" id="copyLinkBtn" data-url="${location.href}">نسخ الرابط</button>
               </div>
+
+              ${SITE.commentsEnabled !== "0" ? `
+              <section class="comments" id="commentsBlock" data-slug="${esc(p.slug)}">
+                <h2 class="comments-title">التعليقات</h2>
+                <div id="commentsList" class="comments-list"><p class="comments-muted">جارٍ تحميل التعليقات...</p></div>
+                <form class="comment-form" id="commentForm">
+                  <h3>اترك تعليقًا</h3>
+                  <div class="comment-fields">
+                    <input type="text" name="name" placeholder="الاسم *" required minlength="2" maxlength="60" />
+                    <input type="email" name="email" placeholder="البريد الإلكتروني (اختياري)" maxlength="120" />
+                  </div>
+                  <textarea name="body" rows="4" placeholder="اكتب تعليقك هنا..." required minlength="2" maxlength="3000"></textarea>
+                  <button type="submit" class="comment-submit">إرسال التعليق</button>
+                  <p class="comments-muted" style="margin-top:6px">سيظهر التعليق بعد موافقة الإدارة.</p>
+                </form>
+              </section>` : ""}
 
               <div class="post-nav">
                 ${prev ? `<a class="prev" href="#/post/${prev.slug}"><small>المقال السابق</small><strong>${esc(prev.title)}</strong></a>` : `<span></span>`}
@@ -312,6 +332,24 @@
             </div>` : ""}
           </div>
           ${sidebar(topByRead(), p.slug)}
+        </div>
+      </section>`;
+  }
+
+  function viewPage(slug) {
+    const pg = (PAGES || []).find((x) => x.slug === slug);
+    if (!pg) return viewNotFound();
+    document.title = `${pg.title} — ${SITE.name}`;
+    return `
+      ${pageHead(pg.title, "", pg.title)}
+      <section class="section" style="padding-top:0">
+        <div class="wrap post-layout">
+          <div>
+            <article class="post-article">
+              <div class="post-content">${pg.body}</div>
+            </article>
+          </div>
+          ${sidebar(topByRead(), "")}
         </div>
       </section>`;
   }
@@ -446,6 +484,8 @@
     } else if (parts[0] === "post" && parts[1]) {
       html = viewPost(parts[1]);
       activeCat = POST_MAP[parts[1]] ? POST_MAP[parts[1]].cat : null;
+    } else if (parts[0] === "page" && parts[1]) {
+      html = viewPage(parts[1]);
     } else if (parts[0] === "categories") {
       html = viewCategories();
     } else if (parts[0] === "search") {
@@ -479,12 +519,44 @@
 
   /* ---------------- Nav, theme, menu, search ---------------- */
 
+  function applyTheme() {
+    const color = SITE.primaryColor || "#1b3a8c";
+    if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+      document.documentElement.style.setProperty("--primary", color);
+      document.documentElement.style.setProperty("--primary-2", shade(color, 30));
+    }
+    if (SITE.logoUrl) {
+      $$('img[src="img/logo.jpg"]').forEach((img) => { img.src = SITE.logoUrl; });
+    }
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.style.setProperty("--primary", dark && /^#[0-9a-fA-F]{6}$/.test(color) ? shade(color, 35) : color);
+  }
+
   function buildNav() {
+    let navLinks = NAV;
+    try {
+      const custom = JSON.parse(SITE.nav_json || "[]");
+      if (Array.isArray(custom) && custom.length) navLinks = custom;
+    } catch (e) { /* keep default */ }
+    navLinks = navLinks.slice();
+    (PAGES || []).filter((pg) => pg.show_in_menu).forEach((pg) => {
+      const href = `#/page/${pg.slug}`;
+      if (!navLinks.some((l) => l.href === href)) navLinks.push({ label: pg.title, href });
+    });
     const nav = $("#mainNav");
-    nav.innerHTML = NAV.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join("");
+    nav.innerHTML = navLinks.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("");
     $("#footerCategories").innerHTML = CATEGORIES.map(
       (c) => `<li><a href="#/category/${c.slug}">${esc(c.name)}</a></li>`
     ).join("");
+    try {
+      const fl = JSON.parse(SITE.footer_json || "[]");
+      if (Array.isArray(fl) && fl.length) {
+        const cols = $$(".footer-col");
+        const linksCol = cols.find((col) => col.querySelector("h4") && col.querySelector("h4").textContent.trim() === "روابط");
+        if (linksCol) linksCol.querySelector(".footer-links").innerHTML = fl.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("");
+      }
+    } catch (e) { /* ignore */ }
+    applyTheme();
     $("#year").textContent = new Date().getFullYear();
     $("#footerMail").textContent = SITE.email;
     $("#footerMail").href = "mailto:" + SITE.email;
@@ -591,6 +663,58 @@
       });
     }
 
+    const commentsBlock = $("#commentsBlock");
+    if (commentsBlock) {
+      const slug = commentsBlock.dataset.slug;
+      const list = $("#commentsList");
+      const renderComments = (items) => {
+        if (!items || !items.length) {
+          list.innerHTML = `<p class="comments-muted">لا توجد تعليقات بعد — كن أول من يعلّق.</p>`;
+          return;
+        }
+        list.innerHTML = items.map((c) => `
+          <div class="comment-item">
+            <div class="comment-head">
+              <strong>${esc(c.name)}</strong>
+              <span>${fmtDate((c.created_at || "").slice(0, 10))}</span>
+            </div>
+            <p>${esc(c.body).replace(/\n/g, "<br>")}</p>
+          </div>`).join("");
+      };
+      fetch(`/api/comments/${encodeURIComponent(slug)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("fail"))))
+        .then((data) => renderComments(data.comments))
+        .catch(() => { list.innerHTML = `<p class="comments-muted">تعذّر تحميل التعليقات حاليًا.</p>`; });
+
+      const form = $("#commentForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const btn = form.querySelector("button[type=submit]");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/comments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              post_slug: slug,
+              name: fd.get("name"),
+              email: fd.get("email"),
+              body: fd.get("body"),
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "تعذّر إرسال التعليق");
+          toast(data.message || "تم إرسال تعليقك");
+          form.reset();
+        } catch (err) {
+          toast(err.message || "تعذّر إرسال التعليق");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
     const copyBtn = $("#copyLinkBtn");
     if (copyBtn) {
       copyBtn.addEventListener("click", async () => {
@@ -649,6 +773,7 @@
         if (data.settings) SITE = { ...SITE, ...data.settings };
         if (Array.isArray(data.categories) && data.categories.length) CATEGORIES = data.categories;
         if (Array.isArray(data.posts)) POSTS = data.posts;
+        if (Array.isArray(data.pages)) PAGES = data.pages;
       }
     } catch (e) { /* fallback to bundled content */ }
     rebuildIndex();

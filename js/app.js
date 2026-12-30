@@ -1,0 +1,631 @@
+(() => {
+  "use strict";
+
+  const app = document.getElementById("app");
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
+  const POST_MAP = Object.fromEntries(POSTS.map((p) => [p.slug, p]));
+
+  const catOf = (post) => CAT[post.cat] || { name: "عام", color: "#1b3a8c" };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+  const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  function fmtDate(iso) {
+    const d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return `${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function sortedPosts() {
+    return [...POSTS].sort((a, b) => (a.date < b.date ? 1 : -1));
+  }
+
+  function postsByCat(slug) {
+    return sortedPosts().filter((p) => p.cat === slug);
+  }
+
+  function catCount(slug) {
+    return POSTS.filter((p) => p.cat === slug).length;
+  }
+
+  function gradientFor(catSlug) {
+    const c = CAT[catSlug] || { color: "#1b3a8c" };
+    const c2 = shade(c.color, 28);
+    return `linear-gradient(135deg, ${c.color}, ${c2})`;
+  }
+
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.min(255, (n >> 16) + amt);
+    const g = Math.min(255, ((n >> 8) & 0xff) + amt);
+    const b = Math.min(255, (n & 0xff) + amt);
+    return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
+  function postCard(p) {
+    const c = catOf(p);
+    return `
+      <article class="post-card reveal">
+        <div class="post-thumb" style="background:${gradientFor(p.cat)}">
+          <span>${esc(c.name)}</span>
+        </div>
+        <div class="post-card-body">
+          <div class="post-meta">
+            <span class="post-cat" style="background:${c.color}">${esc(c.name)}</span>
+            <span>${fmtDate(p.date)}</span>
+            <span>· ${p.read} دقائق قراءة</span>
+          </div>
+          <h3><a href="#/post/${p.slug}">${esc(p.title)}</a></h3>
+          <p>${esc(p.excerpt)}</p>
+          <a class="read-more" href="#/post/${p.slug}">اقرأ المزيد <span aria-hidden="true">←</span></a>
+        </div>
+      </article>`;
+  }
+
+  function pageHead(title, desc, crumb) {
+    return `
+      <section class="page-head">
+        <div class="wrap">
+          <div class="breadcrumb">
+            <a href="#/">الرئيسية</a>
+            <span class="sep">/</span>
+            <span>${esc(crumb || title)}</span>
+          </div>
+          <h1>${esc(title)}</h1>
+          <p>${esc(desc || "")}</p>
+        </div>
+      </section>`;
+  }
+
+  function sidebar(topPosts, excludeSlug) {
+    const top = topPosts.filter((p) => p.slug !== excludeSlug).slice(0, 5);
+    return `
+      <aside class="sidebar">
+        <div class="widget">
+          <h3>الأكثر قراءة</h3>
+          <ol class="widget-list">
+            ${top.map((p, i) => `
+              <li>
+                <a href="#/post/${p.slug}">
+                  <span class="widget-num">${String(i + 1).padStart(2, "0")}</span>
+                  <span>${esc(p.title)}</span>
+                </a>
+              </li>`).join("")}
+          </ol>
+        </div>
+        <div class="widget">
+          <h3>الأقسام</h3>
+          <div class="cat-list">
+            ${CATEGORIES.map((c) => `
+              <a class="cat-item" href="#/category/${c.slug}">
+                <span class="cat-name"><i style="background:${c.color}"></i>${esc(c.name)}</span>
+                <span class="cat-count">${catCount(c.slug)}</span>
+              </a>`).join("")}
+          </div>
+        </div>
+        <div class="widget newsletter">
+          <h3>النشرة البريدية</h3>
+          <p>أحدث المقالات والشروحات تصلك مرة كل أسبوع.</p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" required placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" />
+            <button type="submit">اشترك الآن</button>
+          </form>
+        </div>
+      </aside>`;
+  }
+
+  const topByRead = () => [...POSTS].sort((a, b) => b.read - a.read);
+
+  /* ---------------- Views ---------------- */
+
+  function viewHome() {
+    document.title = "محمد للشروحات — منصة عربية شاملة";
+    const sorted = sortedPosts();
+    const featured = sorted.find((p) => p.featured) || sorted[0];
+    const rest = sorted.filter((p) => p.slug !== featured.slug);
+    const fc = catOf(featured);
+
+    return `
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <div>
+            <span class="hero-badge">محمد إسماعيل — منصة عربية شاملة</span>
+            <h1>مرحبًا بك في <span>محمد للشروحات</span></h1>
+            <p class="lead">شروحات تقنية ومقالات متنوعة في الدين والصحة والتعليم والأخبار والثقافة والرياضة — محتوى مبسّط يفيدك في يومك.</p>
+            <form class="hero-search" id="heroSearch">
+              <input type="search" placeholder="ابحث عن شرح أو موضوع..." aria-label="بحث" />
+              <button type="submit">بحث</button>
+            </form>
+            <div class="hero-stats">
+              <div><strong>${POSTS.length}+</strong><span>مقال وشـرح</span></div>
+              <div><strong>${CATEGORIES.length}</strong><span>قسمًا متنوعًا</span></div>
+              <div><strong>100%</strong><span>محتوى عربي مجاني</span></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-logo-card"><img src="img/logo.jpg" alt="شعار محمد إسماعيل" /></div>
+            <div class="floating-chip c1"><i></i> شروحات مبسّطة</div>
+            <div class="floating-chip c2"><i></i> محتوى موثوق</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>تصفّح الأقسام</h2>
+              <p>اختر القسم الذي يهمك وابدأ القراءة</p>
+            </div>
+            <a class="section-more" href="#/categories">كل الأقسام ←</a>
+          </div>
+          <div class="chip-row">
+            ${CATEGORIES.map((c) => `<a class="chip" href="#/category/${c.slug}"><i style="background:${c.color}"></i>${esc(c.name)}</a>`).join("")}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>المقال المميز</h2>
+              <p>اختيار المحرر لهذا الأسبوع</p>
+            </div>
+          </div>
+          <article class="featured-card">
+            <div class="featured-body">
+              <span class="featured-badge">${esc(fc.name)} · مميز</span>
+              <h2><a href="#/post/${featured.slug}">${esc(featured.title)}</a></h2>
+              <p>${esc(featured.excerpt)}</p>
+              <div class="post-meta" style="margin-bottom:16px">
+                <span>${fmtDate(featured.date)}</span>
+                <span>· ${featured.read} دقائق قراءة</span>
+              </div>
+              <a class="read-more" href="#/post/${featured.slug}">اقرأ المقال كاملًا <span aria-hidden="true">←</span></a>
+            </div>
+            <div class="featured-art" style="background:${gradientFor(featured.cat)}">
+              <div class="art-inner">
+                <img class="art-logo" src="img/logo.jpg" alt="شعار محمد إسماعيل" />
+                <span class="art-label">${esc(SITE.name)}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <div class="wrap content-layout">
+          <div>
+            <div class="section-head">
+              <div>
+                <h2>أحدث المقالات</h2>
+                <p>جديد الشروحات والموضوعات</p>
+              </div>
+              <a class="section-more" href="#/categories">المزيد ←</a>
+            </div>
+            <div class="posts-grid">
+              ${rest.map(postCard).join("")}
+            </div>
+          </div>
+          ${sidebar(topByRead(), "")}
+        </div>
+      </section>`;
+  }
+
+  function viewCategory(slug) {
+    const c = CAT[slug];
+    if (!c) return viewNotFound();
+    const list = postsByCat(slug);
+    document.title = `${c.name} — ${SITE.name}`;
+    return `
+      ${pageHead(c.name, `كل المقالات في قسم ${c.name}`, c.name)}
+      <section class="section" style="padding-top:0">
+        <div class="wrap content-layout">
+          <div>
+            ${list.length
+              ? `<div class="posts-grid">${list.map(postCard).join("")}</div>`
+              : `<div class="empty-state"><h3>لا توجد مقالات بعد</h3><p>سيتم إضافة محتوى هذا القسم قريبًا.</p></div>`}
+          </div>
+          ${sidebar(topByRead(), "")}
+        </div>
+      </section>`;
+  }
+
+  function viewPost(slug) {
+    const p = POST_MAP[slug];
+    if (!p) return viewNotFound();
+    const c = catOf(p);
+    document.title = `${p.title} — ${SITE.name}`;
+    const related = sortedPosts().filter((x) => x.cat === p.cat && x.slug !== p.slug).slice(0, 2);
+    const fallback = sortedPosts().filter((x) => x.slug !== p.slug && !related.includes(x)).slice(0, 2 - related.length);
+    const rel = [...related, ...fallback];
+    const idx = sortedPosts().findIndex((x) => x.slug === p.slug);
+    const sorted = sortedPosts();
+    const prev = sorted[idx + 1];
+    const next = sorted[idx - 1];
+    const shareUrl = encodeURIComponent(location.href);
+    const shareText = encodeURIComponent(p.title);
+
+    return `
+      <section class="page-head">
+        <div class="wrap">
+          <div class="breadcrumb">
+            <a href="#/">الرئيسية</a>
+            <span class="sep">/</span>
+            <a href="#/category/${c.slug}">${esc(c.name)}</a>
+            <span class="sep">/</span>
+            <span>${esc(p.title)}</span>
+          </div>
+          <h1>${esc(p.title)}</h1>
+          <p>${esc(p.excerpt)}</p>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:0">
+        <div class="wrap post-layout">
+          <div>
+            <article class="post-article">
+              <div class="post-meta">
+                <a class="post-cat" style="background:${c.color};color:#fff" href="#/category/${c.slug}">${esc(c.name)}</a>
+                <span>${fmtDate(p.date)}</span>
+                <span>· ${p.read} دقائق قراءة</span>
+              </div>
+              <div class="post-hero" style="background:${gradientFor(p.cat)}">
+                <img src="img/logo.jpg" alt="شعار محمد إسماعيل" />
+              </div>
+              <div class="post-content">${p.body}</div>
+
+              <div class="post-tags">
+                ${(p.tags || []).map((t) => `<a href="#/search/${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}
+              </div>
+
+              <div class="share-row">
+                <strong>شارك المقال:</strong>
+                <a class="share-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}%20${shareUrl}">واتساب</a>
+                <a class="share-btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=${shareUrl}&text=${shareText}">تلغرام</a>
+                <a class="share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareText}">إكس</a>
+                <button class="share-btn" id="copyLinkBtn" data-url="${location.href}">نسخ الرابط</button>
+              </div>
+
+              <div class="post-nav">
+                ${prev ? `<a class="prev" href="#/post/${prev.slug}"><small>المقال السابق</small><strong>${esc(prev.title)}</strong></a>` : `<span></span>`}
+                ${next ? `<a class="next" href="#/post/${next.slug}"><small>المقال التالي</small><strong>${esc(next.title)}</strong></a>` : `<span></span>`}
+              </div>
+            </article>
+
+            ${rel.length ? `
+            <div style="margin-top:34px">
+              <div class="section-head">
+                <div>
+                  <h2>مقالات ذات صلة</h2>
+                  <p>اقرأ أيضًا من نفس القسم</p>
+                </div>
+              </div>
+              <div class="posts-grid">${rel.map(postCard).join("")}</div>
+            </div>` : ""}
+          </div>
+          ${sidebar(topByRead(), p.slug)}
+        </div>
+      </section>`;
+  }
+
+  function viewCategories() {
+    document.title = `كل الأقسام — ${SITE.name}`;
+    return `
+      ${pageHead("كل الأقسام", "تصفّح جميع أقسام الموقع", "كل الأقسام")}
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="values-grid">
+            ${CATEGORIES.map((c) => `
+              <a class="value-card" href="#/category/${c.slug}" style="text-decoration:none;color:inherit">
+                <div class="value-mark" style="background:${c.color};color:#fff">${esc(c.name.slice(0, 1))}</div>
+                <h3>${esc(c.name)}</h3>
+                <p>${catCount(c.slug)} مقالًا منشورًا في هذا القسم.</p>
+              </a>`).join("")}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function viewSearch(term) {
+    const q = decodeURIComponent(term || "").trim();
+    document.title = `نتائج البحث: ${q} — ${SITE.name}`;
+    const needle = q.toLowerCase();
+    const res = sortedPosts().filter((p) => {
+      const hay = [p.title, p.excerpt, p.tags.join(" "), p.body, catOf(p).name].join(" ").toLowerCase();
+      return hay.includes(needle);
+    });
+    return `
+      ${pageHead("نتائج البحث", q ? `نتائج البحث عن: ${q}` : "اكتب كلمة للبحث", "بحث")}
+      <section class="section" style="padding-top:0">
+        <div class="wrap content-layout">
+          <div>
+            ${res.length
+              ? `<div class="posts-grid">${res.map(postCard).join("")}</div>`
+              : `<div class="empty-state"><h3>لا توجد نتائج مطابقة</h3><p>جرّب كلمات مختلفة أو تصفّح الأقسام.</p></div>`}
+          </div>
+          ${sidebar(topByRead(), "")}
+        </div>
+      </section>`;
+  }
+
+  function viewAbout() {
+    document.title = `عن الموقع — ${SITE.name}`;
+    return `
+      ${pageHead("عن الموقع", "من نحن وما الذي نقدّمه", "عن الموقع")}
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="about-card">
+            <div class="about-logo"><img src="img/logo.jpg" alt="شعار محمد إسماعيل" width="200" height="200" /></div>
+            <div>
+              <h2>محمد للشروحات</h2>
+              <p>منصة عربية شاملة بإدارة <strong>محمد إسماعيل</strong>، نقدّم فيها شروحات تقنية مبسّطة ومقالات متنوعة في إسلاميات والصحة والتعليم والأخبار والثقافة والرياضة، لأن المعرفة الحقيقية ليست محصورة في مجال واحد.</p>
+              <p>هدفنا أن تجد في مكان واحد شرحًا وافيًا لكل ما يشغل يومك، بلغة واضحة بعيدة عن التعقيد، ومحتوى يُحدَّث باستمرار.</p>
+              <div class="about-stats">
+                <div><strong>${POSTS.length}</strong><span>مقال</span></div>
+                <div><strong>${CATEGORIES.length}</strong><span>قسم</span></div>
+                <div><strong>${POSTS.reduce((a, p) => a + p.read, 0)}</strong><span>دقيقة قراءة</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="values-grid">
+            <div class="value-card">
+              <div class="value-mark">1</div>
+              <h3>بساطة الشرح</h3>
+              <p>نحوّل الموضوعات المعقدة إلى خطوات عملية يفهمها المبتدئ والمتقدم.</p>
+            </div>
+            <div class="value-card">
+              <div class="value-mark">2</div>
+              <h3>تنوّع المحتوى</h3>
+              <p>أقسام متعددة تغطي التقنية والدين والصحة والتعليم والثقافة والرياضة.</p>
+            </div>
+            <div class="value-card">
+              <div class="value-mark">3</div>
+              <h3>موثوقية المعلومة</h3>
+              <p>نحرص على الدقة والمراجعة، ونشير إلى المصادر عند الحاجة.</p>
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function viewContact() {
+    document.title = `تواصل معنا — ${SITE.name}`;
+    return `
+      ${pageHead("تواصل معنا", "يسعدنا استقبال اقتراحاتك واستفساراتك", "تواصل معنا")}
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="contact-grid">
+            <div class="contact-card">
+              <h3>راسلنا عبر البريد</h3>
+              <p>لأي اقتراح أو تصحيح أو طلب شرح لموضوع معيّن، أرسل رسالة وسنرد عليك في أقرب وقت.</p>
+              <a class="contact-btn" href="mailto:${SITE.email}?subject=${encodeURIComponent("رسالة من موقع " + SITE.name)}">إرسال بريد</a>
+            </div>
+            <div class="contact-card">
+              <h3>اقترح موضوعًا</h3>
+              <p>هل هناك شرح أو موضوع تود أن نكتب عنه؟ راسلنا بعنوان الموضوع وسنضيفه إلى خطتنا.</p>
+              <a class="contact-btn" href="mailto:${SITE.email}?subject=${encodeURIComponent("اقتراح موضوع")}">اقتراح موضوع</a>
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function viewNotFound() {
+    document.title = `الصفحة غير موجودة — ${SITE.name}`;
+    return `
+      <section class="section">
+        <div class="wrap empty-state">
+          <h3>عذرًا، الصفحة غير موجودة</h3>
+          <p>ربما حُذف الرابط أو تغيّر، يمكنك العودة إلى الصفحة الرئيسية.</p>
+          <p><a class="contact-btn" href="#/">العودة للرئيسية</a></p>
+        </div>
+      </section>`;
+  }
+
+  /* ---------------- Router ---------------- */
+
+  function route() {
+    const hash = location.hash.replace(/^#/, "") || "/";
+    const parts = hash.split("/").filter(Boolean);
+    let html, activeCat = null;
+
+    if (parts.length === 0) {
+      html = viewHome();
+    } else if (parts[0] === "category" && parts[1]) {
+      activeCat = parts[1];
+      html = viewCategory(parts[1]);
+    } else if (parts[0] === "post" && parts[1]) {
+      html = viewPost(parts[1]);
+      activeCat = POST_MAP[parts[1]] ? POST_MAP[parts[1]].cat : null;
+    } else if (parts[0] === "categories") {
+      html = viewCategories();
+    } else if (parts[0] === "search") {
+      html = viewSearch(parts[1] || "");
+    } else if (parts[0] === "about") {
+      html = viewAbout();
+    } else if (parts[0] === "contact") {
+      html = viewContact();
+    } else {
+      html = viewNotFound();
+    }
+
+    app.innerHTML = html;
+    closeMenu();
+    highlightNav(activeCat, parts[0]);
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    initReveal();
+    bindDynamic();
+  }
+
+  function highlightNav(cat, section) {
+    $$("#mainNav a").forEach((a) => {
+      const href = a.getAttribute("href");
+      let active = false;
+      if (section === undefined) active = href === "#/";
+      else if (cat) active = href === `#/category/${cat}`;
+      else active = false;
+      a.classList.toggle("active", active);
+    });
+  }
+
+  /* ---------------- Nav, theme, menu, search ---------------- */
+
+  function buildNav() {
+    const nav = $("#mainNav");
+    nav.innerHTML = NAV.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join("");
+    $("#footerCategories").innerHTML = CATEGORIES.map(
+      (c) => `<li><a href="#/category/${c.slug}">${esc(c.name)}</a></li>`
+    ).join("");
+    $("#year").textContent = new Date().getFullYear();
+    $("#footerMail").textContent = SITE.email;
+    $("#footerMail").href = "mailto:" + SITE.email;
+  }
+
+  function closeMenu() {
+    const nav = $("#mainNav");
+    const btn = $("#menuToggle");
+    nav.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+  }
+
+  function initChrome() {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark" || saved === "light") {
+      document.documentElement.setAttribute("data-theme", saved);
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+    syncThemeColor();
+
+    $("#themeToggle").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      syncThemeColor();
+    });
+
+    $("#menuToggle").addEventListener("click", () => {
+      const nav = $("#mainNav");
+      const open = nav.classList.toggle("open");
+      $("#menuToggle").setAttribute("aria-expanded", String(open));
+      document.body.classList.toggle("menu-open", open);
+    });
+
+    const searchBar = $("#searchBar");
+    const searchInput = $("#searchInput");
+    $("#searchToggle").addEventListener("click", () => {
+      searchBar.hidden = !searchBar.hidden;
+      if (!searchBar.hidden) searchInput.focus();
+    });
+    $("#searchClose").addEventListener("click", () => { searchBar.hidden = true; });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const q = searchInput.value.trim();
+        if (q) { location.hash = "#/search/" + encodeURIComponent(q); searchBar.hidden = true; }
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      $("#siteHeader").classList.toggle("scrolled", window.scrollY > 8);
+      updateProgress();
+      $("#toTop").classList.toggle("show", window.scrollY > 500);
+    }, { passive: true });
+
+    $("#toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  }
+
+  function syncThemeColor() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0c1424" : "#17357f");
+  }
+
+  function updateProgress() {
+    const bar = $("#readingProgress");
+    const article = $(".post-content");
+    if (!article) { bar.style.width = "0%"; return; }
+    const rect = article.getBoundingClientRect();
+    const total = article.offsetHeight - window.innerHeight + 200;
+    const scrolled = Math.min(Math.max(-rect.top + 100, 0), Math.max(total, 1));
+    bar.style.width = Math.min(100, (scrolled / Math.max(total, 1)) * 100) + "%";
+  }
+
+  /* ---------------- Dynamic bindings per view ---------------- */
+
+  function bindDynamic() {
+    const hero = $("#heroSearch");
+    if (hero) {
+      hero.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = hero.querySelector("input").value.trim();
+        if (q) location.hash = "#/search/" + encodeURIComponent(q);
+      });
+    }
+
+    const news = $("#newsletterForm");
+    if (news) {
+      news.addEventListener("submit", (e) => {
+        e.preventDefault();
+        toast("تم تسجيل اشتراكك، شكرًا لك!");
+        news.reset();
+      });
+    }
+
+    const copyBtn = $("#copyLinkBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const url = copyBtn.dataset.url || location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          toast("تم نسخ الرابط");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); toast("تم نسخ الرابط"); } catch { toast("تعذّر النسخ"); }
+          ta.remove();
+        }
+      });
+    }
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function initReveal() {
+    const els = $$(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("visible"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add("visible");
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    els.forEach((el) => io.observe(el));
+  }
+
+  buildNav();
+  initChrome();
+  window.addEventListener("hashchange", route);
+  route();
+})();

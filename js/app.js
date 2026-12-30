@@ -153,7 +153,7 @@
             </div>
           </div>
           <div class="hero-visual">
-            <div class="hero-logo-card"><img src="img/logo.jpg" alt="شعار محمد إسماعيل" /></div>
+            <div class="hero-logo-card"><img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" /></div>
             <div class="floating-chip c1"><i></i> شروحات مبسّطة</div>
             <div class="floating-chip c2"><i></i> محتوى موثوق</div>
           </div>
@@ -196,7 +196,7 @@
             </div>
             <div class="featured-art" style="background:${gradientFor(featured.cat)}">
               <div class="art-inner">
-                <img class="art-logo" src="img/logo.jpg" alt="شعار محمد إسماعيل" />
+                <img class="art-logo" src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" />
                 <span class="art-label">${esc(SITE.name)}</span>
               </div>
             </div>
@@ -401,7 +401,7 @@
       <section class="section" style="padding-top:0">
         <div class="wrap">
           <div class="about-card">
-            <div class="about-logo"><img src="img/logo.jpg" alt="شعار محمد إسماعيل" width="200" height="200" /></div>
+            <div class="about-logo"><img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" width="200" height="200" /></div>
             <div>
               <h2>محمد للشروحات</h2>
               <p>منصة عربية شاملة بإدارة <strong>محمد إسماعيل</strong>، نقدّم فيها شروحات تقنية مبسّطة ومقالات متنوعة في إسلاميات والصحة والتعليم والأخبار والثقافة والرياضة، لأن المعرفة الحقيقية ليست محصورة في مجال واحد.</p>

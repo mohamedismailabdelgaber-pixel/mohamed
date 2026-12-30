@@ -302,8 +302,12 @@
               <section class="comments" id="commentsBlock" data-slug="${esc(p.slug)}">
                 <h2 class="comments-title">التعليقات</h2>
                 <div id="commentsList" class="comments-list"><p class="comments-muted">جارٍ تحميل التعليقات...</p></div>
-                <form class="comment-form" id="commentForm">
+                <form class="comment-form" id="commentForm" autocomplete="off">
                   <h3>اترك تعليقًا</h3>
+                  <div class="comment-hp" aria-hidden="true">
+                    <label for="commentWebsite">موقعك الإلكتروني</label>
+                    <input type="text" id="commentWebsite" name="website" tabindex="-1" autocomplete="off" />
+                  </div>
                   <div class="comment-fields">
                     <input type="text" name="name" placeholder="الاسم *" required minlength="2" maxlength="60" />
                     <input type="email" name="email" placeholder="البريد الإلكتروني (اختياري)" maxlength="120" />
@@ -721,6 +725,7 @@
               name: fd.get("name"),
               email: fd.get("email"),
               body: fd.get("body"),
+              website: fd.get("website"),
             }),
           });
           const data = await res.json().catch(() => ({}));

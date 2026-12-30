@@ -1,11 +1,9 @@
 (() => {
   "use strict";
 
-  const TOKEN_KEY = "mhs_admin_token";
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  let token = localStorage.getItem(TOKEN_KEY) || "";
   const state = {
     posts: [],
     categories: [],
@@ -31,16 +29,20 @@
   /* ---------------- API ---------------- */
 
   async function api(path, opts = {}) {
-    const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
-    if (token) headers.Authorization = "Bearer " + token;
+    const headers = {
+      "Content-Type": "application/json",
+      "X-Requested-With": "mhs-admin",
+      ...(opts.headers || {}),
+    };
     const res = await fetch(path, {
       method: opts.method || "GET",
       headers,
+      credentials: "same-origin",
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
     let data = null;
     try { data = await res.json(); } catch { /* ignore */ }
-    if (res.status === 401 && !path.endsWith("/login")) {
+    if (res.status === 401 && !path.endsWith("/login") && !path.endsWith("/logout")) {
       logout(true);
       throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
     }
@@ -72,8 +74,11 @@
   }
 
   function logout(expired = false) {
-    token = "";
-    localStorage.removeItem(TOKEN_KEY);
+    fetch("/api/logout", {
+      method: "POST",
+      headers: { "X-Requested-With": "mhs-admin" },
+      credentials: "same-origin",
+    }).catch(() => {});
     closeModal();
     showLogin();
     if (expired) {
@@ -91,9 +96,7 @@
     const btn = e.target.querySelector("button[type=submit]");
     btn.disabled = true;
     try {
-      const data = await api("/api/login", { method: "POST", body: { password } });
-      token = data.token;
-      localStorage.setItem(TOKEN_KEY, token);
+      await api("/api/login", { method: "POST", body: { password } });
       $("#loginPassword").value = "";
       await enterApp();
     } catch (err) {
@@ -736,12 +739,12 @@
               </div>
               <div class="field">
                 <label for="pwNext">كلمة المرور الجديدة *</label>
-                <input type="password" id="pwNext" required minlength="6" autocomplete="new-password" />
-                <span class="hint">6 أحرف على الأقل.</span>
+                <input type="password" id="pwNext" required minlength="10" autocomplete="new-password" />
+                <span class="hint">10 أحرف على الأقل، وتشمل حروفًا وأرقامًا.</span>
               </div>
               <div class="field">
                 <label for="pwConfirm">تأكيد كلمة المرور الجديدة *</label>
-                <input type="password" id="pwConfirm" required minlength="6" autocomplete="new-password" />
+                <input type="password" id="pwConfirm" required minlength="10" autocomplete="new-password" />
               </div>
             </div>
             <div class="form-actions">
@@ -752,7 +755,7 @@
 
         <div class="settings-card" style="margin-top:18px">
           <h3 style="margin-bottom:6px">معلومات الجلسة</h3>
-          <p style="color:var(--muted);margin:0;font-size:0.9rem">تسجيل الدخول محمي برمز جلسة موقّع ينتهي تلقائيًا بعد 14 يومًا. كلمة المرور تُخزّن مشفّرة (SHA-256 مع ملح عشوائي) في قاعدة البيانات.</p>
+          <p style="color:var(--muted);margin:0;font-size:0.9rem">الجلسة محفوظة في كوكي HttpOnly آمنة وغير قابلة للقراءة من JavaScript، وتنتهي بعد 14 يومًا أو فور تغيير كلمة المرور. كلمة المرور تُخزَّن بصيغة PBKDF2-SHA256 مع ملح عشوائي، مع تحديد محاولات الدخول لمنع التخمين.</p>
         </div>
       </div>`;
 
@@ -940,7 +943,7 @@
             <p>رفع الصور واستخدامها في المقالات والصفحات وأغلفتها</p>
           </div>
           <div>
-            <input type="file" id="mediaInput" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml" multiple hidden />
+            <input type="file" id="mediaInput" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" multiple hidden />
             <button class="btn btn-primary" id="uploadMediaBtn">+ رفع صور</button>
           </div>
         </div>
@@ -1221,10 +1224,10 @@
                 <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
                   <img src="${esc(s.logoUrl || "img/logo.jpg")}" alt="الشعار" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:#fff" />
                   <div>
-                    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
                     <button type="button" class="btn btn-outline btn-sm" id="uploadLogoBtn">رفع شعار جديد</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="removeLogo">إرجاع الشعار الأصلي</button>
-                    <p class="hint" style="margin-top:6px">PNG أو JPG أو WEBP أو SVG — بحد أقصى 1.2 ميجابايت. يُفضّل صورة مربعة.</p>
+                    <p class="hint" style="margin-top:6px">PNG أو JPG أو WEBP أو AVIF — بحد أقصى 1.2 ميجابايت. يُفضّل صورة مربعة.</p>
                   </div>
                 </div>
                 <input type="hidden" id="apLogoUrl" value="${esc(s.logoUrl || "")}" />
@@ -1350,15 +1353,23 @@
     });
 
     window.addEventListener("hashchange", () => {
-      if (token && !$("#appView").hidden) route();
+      if (!$("#appView").hidden) route();
     });
 
     loadPublicBranding();
-    if (!token) {
-      showLogin();
-      return;
-    }
-    enterApp().catch(() => showLogin());
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/overview", {
+          headers: { "X-Requested-With": "mhs-admin" },
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        if (!res.ok) { showLogin(); return; }
+        await enterApp();
+      } catch (e) {
+        showLogin();
+      }
+    })();
   }
 
   init();

@@ -1,4 +1,4 @@
-const SITE = {
+var SITE = {
   name: "محمد للشروحات",
   brand: "محمد إسماعيل",
   tagline: "منصة عربية شاملة للمعرفة والشروحات",
@@ -6,7 +6,7 @@ const SITE = {
   email: "mohamed@example.com",
 };
 
-const CATEGORIES = [
+var CATEGORIES = [
   { slug: "tech", name: "التقنية", color: "#1b3a8c" },
   { slug: "islam", name: "إسلاميات", color: "#1f7a5c" },
   { slug: "health", name: "الصحة", color: "#b4463f" },
@@ -17,7 +17,7 @@ const CATEGORIES = [
   { slug: "misc", name: "منوعات", color: "#8a5a2b" },
 ];
 
-const POSTS = [
+var POSTS = [
   {
     slug: "learn-programming-from-zero",
     title: "كيف تبدأ تعلّم البرمجة من الصفر؟ خارطة طريق عملية",
@@ -394,7 +394,7 @@ const POSTS = [
   },
 ];
 
-const NAV = [
+var NAV = [
   { label: "الرئيسية", href: "#/" },
   { label: "التقنية", href: "#/category/tech" },
   { label: "إسلاميات", href: "#/category/islam" },

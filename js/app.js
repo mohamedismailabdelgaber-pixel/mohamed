@@ -5,8 +5,12 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
-  const POST_MAP = Object.fromEntries(POSTS.map((p) => [p.slug, p]));
+  let CAT = {};
+  let POST_MAP = {};
+  function rebuildIndex() {
+    CAT = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
+    POST_MAP = Object.fromEntries(POSTS.map((p) => [p.slug, p]));
+  }
 
   const catOf = (post) => CAT[post.cat] || { name: "عام", color: "#1b3a8c" };
   const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -131,9 +135,9 @@
       <section class="hero">
         <div class="wrap hero-inner">
           <div>
-            <span class="hero-badge">محمد إسماعيل — منصة عربية شاملة</span>
-            <h1>مرحبًا بك في <span>محمد للشروحات</span></h1>
-            <p class="lead">شروحات تقنية ومقالات متنوعة في الدين والصحة والتعليم والأخبار والثقافة والرياضة — محتوى مبسّط يفيدك في يومك.</p>
+            <span class="hero-badge">${esc(SITE.brand)} — منصة عربية شاملة</span>
+            <h1>${esc(SITE.heroTitle || SITE.name)}</h1>
+            <p class="lead">${esc(SITE.heroLead || SITE.description || "")}</p>
             <form class="hero-search" id="heroSearch">
               <input type="search" placeholder="ابحث عن شرح أو موضوع..." aria-label="بحث" />
               <button type="submit">بحث</button>
@@ -484,6 +488,14 @@
     $("#year").textContent = new Date().getFullYear();
     $("#footerMail").textContent = SITE.email;
     $("#footerMail").href = "mailto:" + SITE.email;
+    $$(".brand-text strong").forEach((el) => (el.textContent = SITE.name));
+    $$(".brand-text small").forEach((el) => (el.textContent = SITE.brand + " — " + SITE.tagline));
+    $$(".footer-logo-row strong").forEach((el) => (el.textContent = SITE.name));
+    $$(".footer-logo-row small").forEach((el) => (el.textContent = SITE.tagline));
+    const fd = $(".footer-brand p");
+    if (fd) fd.textContent = SITE.description;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", SITE.description);
   }
 
   function closeMenu() {
@@ -627,5 +639,21 @@
   buildNav();
   initChrome();
   window.addEventListener("hashchange", route);
-  route();
+  rebuildIndex();
+
+  async function boot() {
+    try {
+      const res = await fetch("/api/content", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.settings) SITE = { ...SITE, ...data.settings };
+        if (Array.isArray(data.categories) && data.categories.length) CATEGORIES = data.categories;
+        if (Array.isArray(data.posts)) POSTS = data.posts;
+      }
+    } catch (e) { /* fallback to bundled content */ }
+    rebuildIndex();
+    buildNav();
+    route();
+  }
+  boot();
 })();

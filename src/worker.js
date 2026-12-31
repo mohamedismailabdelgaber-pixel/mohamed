@@ -1244,14 +1244,10 @@ export default {
     const url = new URL(request.url);
     if (url.protocol === "http:") {
       url.protocol = "https:";
-      return new Response(null, {
-        status: 301,
-        headers: {
-          location: url.toString(),
-          "strict-transport-security": SECURITY_HEADERS["strict-transport-security"],
-          "cache-control": "public, max-age=3600",
-        },
-      });
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("location", url.toString());
+      headers.set("cache-control", "public, max-age=3600");
+      return new Response(null, { status: 301, headers });
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
     if (path.startsWith("/api/")) {

@@ -637,6 +637,30 @@ console.log("مرحبًا من " + site);</code></pre>
     document.documentElement.style.setProperty("--primary", dark && /^#[0-9a-fA-F]{6}$/.test(color) ? shade(color, 35) : color);
   }
 
+  function navIcon(href) {
+    const icons = {
+      home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>',
+      tech: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+      webdev: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+      software: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 4v5"/>',
+      phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+      linux: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+      lab: '<path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 15h9"/>',
+      grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+      file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/>',
+      folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+      link: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>'
+    };
+    const catMap = { tech: "tech", webdev: "webdev", software: "software", android: "phone", iphone: "phone", linux: "linux" };
+    let key = "link";
+    if (href === "#/") key = "home";
+    else if (href === "#/lab") key = "lab";
+    else if (href === "#/categories") key = "grid";
+    else if (href.indexOf("#/category/") === 0) key = catMap[href.slice(11)] || "folder";
+    else if (href.indexOf("#/page/") === 0) key = "file";
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[key] + '</svg>';
+  }
+
   function buildNav() {
     let navLinks = NAV;
     try {
@@ -648,8 +672,9 @@ console.log("مرحبًا من " + site);</code></pre>
       const href = `#/page/${pg.slug}`;
       if (!navLinks.some((l) => l.href === href)) navLinks.push({ label: pg.title, href });
     });
-    const nav = $("#mainNav");
-    nav.innerHTML = navLinks.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("");
+    $("#mainNavLinks").innerHTML = navLinks.map((n) => `<a href="${esc(n.href)}">${navIcon(n.href)}<span>${esc(n.label)}</span></a>`).join("");
+    $$(".nav-panel-head strong").forEach((el) => (el.textContent = SITE.name));
+    $$(".nav-panel-head small").forEach((el) => (el.textContent = SITE.tagline));
     $("#footerCategories").innerHTML = CATEGORIES.map(
       (c) => `<li><a href="#/category/${c.slug}">${esc(c.name)}</a></li>`
     ).join("");

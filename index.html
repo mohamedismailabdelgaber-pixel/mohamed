@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="vendor/prism.css?v=10" />
-    <link rel="stylesheet" href="css/style.css?v=10" />
+    <link rel="stylesheet" href="css/style.css?v=11" />
   </head>
   <body>
     <div class="reading-progress" id="readingProgress"></div>
@@ -27,7 +27,21 @@
           </span>
         </a>
 
-        <nav class="main-nav" id="mainNav" aria-label="القائمة الرئيسية"></nav>
+        <nav class="main-nav" id="mainNav" aria-label="القائمة الرئيسية">
+          <div class="nav-panel-head">
+            <img src="img/logo.jpg" alt="" width="44" height="44" />
+            <div>
+              <strong>محمد للشروحات</strong>
+              <small>محمد إسماعيل — منصة عربية شاملة</small>
+            </div>
+          </div>
+          <div class="nav-panel-links" id="mainNavLinks"></div>
+          <div class="nav-panel-foot">
+            <a href="#/about">عن الموقع</a>
+            <a href="#/contact">تواصل معنا</a>
+            <a href="admin" target="_blank" rel="noopener">لوحة التحكم ↗</a>
+          </div>
+        </nav>
 
         <div class="header-actions">
           <button class="icon-btn" id="searchToggle" aria-label="بحث" title="بحث">
@@ -108,6 +122,6 @@
     <script src="vendor/prism.js?v=10"></script>
     <script src="vendor/vanilla-tilt.min.js?v=10"></script>
     <script src="js/content.js?v=10"></script>
-    <script src="js/app.js?v=10"></script>
+    <script src="js/app.js?v=11"></script>
   </body>
 </html>

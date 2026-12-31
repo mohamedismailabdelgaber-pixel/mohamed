@@ -42,6 +42,45 @@
   const catOf = (post) => CAT[post.cat] || { name: "عام", color: "#1b3a8c" };
   const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
+  const SOCIAL_LINKS = [
+    {
+      id: "website",
+      label: "الموقع الرسمي",
+      handle: "m.mhs1.workers.dev",
+      href: "https://m.mhs1.workers.dev/",
+      icon: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+    },
+    {
+      id: "youtube",
+      label: "قناة اليوتيوب",
+      handle: "@mohamedismailtech",
+      href: "https://youtube.com/@mohamedismailtech?si=UWfjHGDuxyFHufcz",
+      icon: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 5 2.5-5 2.5Z" fill="currentColor"/></svg>`,
+    },
+    {
+      id: "telegram",
+      label: "قروب التلجرام",
+      handle: "t.me/Mo9securit",
+      href: "https://t.me/Mo9securit",
+      icon: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 2.8 11.2c-.7.3-.7 1.3.1 1.6l4.3 1.5 1.6 5c.2.6 1 .7 1.4.2l2.3-2.8 4.6 3.4c.5.4 1.3.1 1.4-.6L22 5.1c.2-.8-.5-1.4-1-1.1Z"/><path d="m7.2 14.3 11-7.5-7.9 8.3-.3 3.1"/></svg>`,
+    },
+    {
+      id: "facebook",
+      label: "حساب الفيسبوك",
+      handle: "حساب محمد إسماعيل",
+      href: "https://www.facebook.com/share/1CbFwo6kbo/",
+      icon: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8.5V7a2 2 0 0 1 2-2h1.5V2.5H15A4.5 4.5 0 0 0 10.5 7v1.5H8V12h2.5v9.5H14V12h2.5l.5-3.5Z"/></svg>`,
+    },
+  ];
+
+  function socialCard(item) {
+    return `<a class="social-card social-${item.id}" href="${item.href}" target="_blank" rel="noopener noreferrer">
+      <span class="social-icon">${item.icon}</span>
+      <span class="social-text"><strong>${item.label}</strong><small>${item.handle}</small></span>
+      <span class="social-arrow" aria-hidden="true">↗</span>
+    </a>`;
+  }
+
   const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   function fmtDate(iso) {
     const d = new Date(iso + "T00:00:00");
@@ -253,8 +292,10 @@
 
   /* ---------------- Trending topics (world + Sudan) ---------------- */
 
-  const TREND_CACHE_MS = 5 * 60 * 1000;
+  const TREND_CACHE_MS = 45 * 1000;
   let trendCache = { at: 0, data: null };
+  let trendLoading = false;
+  let trendingTimer = null;
   let RTF = null;
   try {
     if (typeof Intl !== "undefined" && Intl.RelativeTimeFormat) {
@@ -426,6 +467,15 @@
     bar.innerHTML = `<div class="news-bar-group">${html}</div><div class="news-bar-group" aria-hidden="true">${html}</div>`;
   }
 
+  function updateTrendStamp(data) {
+    const updated = data.updatedAt ? fmtDateTime(data.updatedAt) : "—";
+    $$("[data-trending-updated]").forEach((el) => { el.textContent = "تحديث تلقائي · آخر تحديث: " + updated; });
+  }
+
+  function trendFingerprint(data) {
+    return ["world", "sudan"].map((scope) => (data[scope] || []).map((it) => `${it.source || ""}|${it.title || ""}`).join("\n")).join("\n\n");
+  }
+
   function renderTrending(data) {
     $$("[data-trending-root]").forEach((root) => {
       const compact = root.dataset.trendingCompact === "1";
@@ -438,8 +488,7 @@
           : `<div class="trending-empty">لا توجد مواضيع متاحة حاليًا في هذا القسم.</div>`;
       });
     });
-    const updated = data.updatedAt ? fmtDateTime(data.updatedAt) : "—";
-    $$("[data-trending-updated]").forEach((el) => { el.textContent = "آخر تحديث: " + updated; });
+    updateTrendStamp(data);
     renderNewsBar(data);
     renderTicker(data);
   }
@@ -453,38 +502,56 @@
     $$("[data-trending-updated]").forEach((el) => { el.textContent = "تعذّر التحديث"; });
   }
 
-  async function loadTrending(force = false) {
+  async function loadTrending(force = false, silent = false) {
     if (!$("[data-trending-root]") && !$("#newsTicker")) return;
+    if (trendLoading) return;
     const now = Date.now();
     if (!force && trendCache.data && now - trendCache.at < TREND_CACHE_MS) {
       renderTrending(trendCache.data);
       return;
     }
-    $$("[data-trending-body]").forEach((body) => {
-      body.innerHTML = `<div class="trending-empty">جارٍ جلب آخر الأخبار...</div>`;
-    });
-    const bar = $("[data-trending-bar]");
-    if (bar) bar.innerHTML = `<span class="news-bar-empty">جارٍ جلب آخر الأخبار...</span>`;
+    trendLoading = true;
+    if (!silent) {
+      $$("[data-trending-body]").forEach((body) => {
+        body.innerHTML = `<div class="trending-empty">جارٍ جلب آخر الأخبار...</div>`;
+      });
+      const bar = $("[data-trending-bar]");
+      if (bar) bar.innerHTML = `<span class="news-bar-empty">جارٍ جلب آخر الأخبار...</span>`;
+    }
     try {
       const res = await fetch("/api/trending" + (force ? "?fresh=1" : ""), {
-        cache: force ? "no-store" : "default",
+        cache: "no-store",
         headers: { accept: "application/json" },
       });
       if (!res.ok) throw new Error("trending request failed");
       const data = await res.json();
       if (!data || !Array.isArray(data.world) || !Array.isArray(data.sudan)) throw new Error("bad trending payload");
+      const changed = !trendCache.data || trendFingerprint(trendCache.data) !== trendFingerprint(data);
       trendCache = { at: Date.now(), data };
-      renderTrending(data);
+      if (changed) renderTrending(data);
+      else updateTrendStamp(data);
     } catch (e) {
-      renderTrendingError();
+      if (!silent || !trendCache.data) renderTrendingError();
+    } finally {
+      trendLoading = false;
     }
   }
 
+  function startTrendingTimer(enabled) {
+    if (trendingTimer) { clearInterval(trendingTimer); trendingTimer = null; }
+    if (!enabled) return;
+    trendingTimer = setInterval(() => {
+      if (document.hidden) return;
+      loadTrending(false, true);
+    }, 60 * 1000);
+  }
+
   function initTrending() {
-    if ($("[data-trending-root]")) return loadTrending(false);
     let closed = false;
     try { closed = sessionStorage.getItem("newsTickerClosed") === "1"; } catch (e) { /* ignore */ }
-    if ($("#newsTicker") && !closed) loadTrending(false);
+    const active = !!$("[data-trending-root]") || !!($("#newsTicker") && !closed);
+    if (active) loadTrending(false, false);
+    startTrendingTimer(active);
   }
 
   function viewCategory(slug) {
@@ -766,12 +833,21 @@ console.log("مرحبًا من " + site);</code></pre>
               <h2>محمد للشروحات</h2>
               <p>منصة عربية شاملة بإدارة <strong>محمد إسماعيل</strong>، نقدّم فيها شروحات تقنية مبسّطة ومقالات متنوعة في إسلاميات والصحة والتعليم والأخبار والثقافة والرياضة، لأن المعرفة الحقيقية ليست محصورة في مجال واحد.</p>
               <p>هدفنا أن تجد في مكان واحد شرحًا وافيًا لكل ما يشغل يومك، بلغة واضحة بعيدة عن التعقيد، ومحتوى يُحدَّث باستمرار.</p>
+              <p>ننشر على قناتنا «محمد للشروحات» شروحات للبرامج والتطبيقات وأدوات الذكاء الاصطناعي، ونصائح لحماية الخصوصية وأمان المعلومات، إضافة إلى مقالات متنوعة في الإسلاميات والصحة والتعليم والأخبار والثقافة والرياضة.</p>
               <div class="about-stats">
                 <div><strong>${POSTS.length}</strong><span>مقال</span></div>
                 <div><strong>${CATEGORIES.length}</strong><span>قسم</span></div>
                 <div><strong>${POSTS.reduce((a, p) => a + p.read, 0)}</strong><span>دقيقة قراءة</span></div>
               </div>
             </div>
+          </div>
+
+          <div class="channel-bio">
+            <h2>نبذة عن قناة محمد للشروحات</h2>
+            <p>«محمد للشروحات» قناة ومنصة عربية بإدارة <strong>محمد إسماعيل</strong>، انطلقت لتقديم شروحات تقنية مبسّطة بلغة سهلة تناسب المبتدئ والمتقدم، بعيدًا عن التعقيد والمصطلحات الغامضة.</p>
+            <p>نغطّي في محتوانا شروحات البرامج والتطبيقات، وأدوات الذكاء الاصطناعي، ونصائح أمان المعلومات وحماية الخصوصية، إلى جانب مقالات متنوعة في الإسلاميات والصحة والتعليم والأخبار والثقافة والرياضة، لأن المعرفة الحقيقية ليست محصورة في مجال واحد.</p>
+            <p>هدفنا أن نكون مرجعًا عربيًا موثوقًا لكل باحث عن معلومة صحيحة وشرح واضح، ومحتوى يُحدَّث باستمرار. تابعونا عبر المنصات التالية:</p>
+            <div class="social-grid">${SOCIAL_LINKS.map(socialCard).join("")}</div>
           </div>
 
           <div class="values-grid">
@@ -811,6 +887,11 @@ console.log("مرحبًا من " + site);</code></pre>
               <h3>اقترح موضوعًا</h3>
               <p>هل هناك شرح أو موضوع تود أن نكتب عنه؟ راسلنا بعنوان الموضوع وسنضيفه إلى خطتنا.</p>
               <a class="contact-btn" href="mailto:${SITE.email}?subject=${encodeURIComponent("اقتراح موضوع")}">اقتراح موضوع</a>
+            </div>
+            <div class="contact-card contact-card--wide">
+              <h3>تابعنا على منصات التواصل</h3>
+              <p>شروحات ونصائح وتحديثات جديدة على يوتيوب، ونقاشات وملفات مفيدة على تلجرام وفيسبوك، وكل جديد على الموقع الرسمي.</p>
+              <div class="social-grid">${SOCIAL_LINKS.map(socialCard).join("")}</div>
             </div>
           </div>
         </div>
@@ -958,6 +1039,12 @@ console.log("مرحبًا من " + site);</code></pre>
     } catch (e) { /* ignore */ }
     applyTheme();
     $("#year").textContent = new Date().getFullYear();
+    const footerSocial = $("#footerSocial");
+    if (footerSocial) {
+      footerSocial.innerHTML = SOCIAL_LINKS.map(
+        (l) => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></li>`
+      ).join("");
+    }
     $("#footerMail").textContent = SITE.email;
     $("#footerMail").href = "mailto:" + SITE.email;
     $$(".brand-text strong").forEach((el) => (el.textContent = SITE.name));
@@ -1042,6 +1129,7 @@ console.log("مرحبًا من " + site);</code></pre>
         if (ticker) ticker.hidden = true;
         document.body.classList.remove("ticker-visible");
         try { sessionStorage.setItem("newsTickerClosed", "1"); } catch (e) { /* ignore */ }
+        if (!$("[data-trending-root]")) startTrendingTimer(false);
       });
     }
 
@@ -1337,6 +1425,12 @@ console.log("مرحبًا من " + site);</code></pre>
     });
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && trendCache.data && Date.now() - trendCache.at >= TREND_CACHE_MS) loadTrending(false, true);
+  });
+  window.addEventListener("online", () => {
+    if (trendCache.data) loadTrending(false, true);
+  });
   buildNav();
   initChrome();
   window.addEventListener("hashchange", route);

@@ -760,14 +760,20 @@ async function fetchTrendingGroup(feeds, limit, exclude = null) {
 }
 
 async function getTrending(origin, fresh = false) {
+  const REFRESH_MS = 60 * 1000;
   let cache = null;
   try { cache = caches.default; } catch { /* cache unavailable */ }
-  const key = new Request(`${origin}/__trending_cache_v2__`);
-  if (cache && !fresh) {
+  const key = new Request(`${origin}/__trending_cache_v3__`);
+  let cached = null;
+  if (cache) {
     try {
       const hit = await cache.match(key);
-      if (hit) return await hit.json();
+      if (hit) cached = await hit.json();
     } catch { /* ignore corrupt cache */ }
+  }
+  if (cached && !fresh) {
+    const age = Date.now() - Date.parse(cached.updatedAt || 0);
+    if (Number.isFinite(age) && age >= 0 && age < REFRESH_MS) return cached;
   }
   const [worldRes, sudanRes] = await Promise.allSettled([
     fetchTrendingGroup(TRENDING_FEEDS.world, 12, SUDAN_KEYWORDS),
@@ -777,11 +783,12 @@ async function getTrending(origin, fresh = false) {
   const sudan = sudanRes.status === "fulfilled" ? sudanRes.value : [];
   if (!world.length && !sudan.length) {
     console.error("trending feeds failed", worldRes.status === "rejected" ? worldRes.reason : "", sudanRes.status === "rejected" ? sudanRes.reason : "");
+    if (cached && Array.isArray(cached.world) && Array.isArray(cached.sudan)) return { ...cached, stale: true };
     throw new HttpError(502, "تعذّر جلب الأخبار الآن، حاول لاحقًا");
   }
   const data = {
-    world,
-    sudan,
+    world: world.length ? world : (cached && Array.isArray(cached.world) ? cached.world : []),
+    sudan: sudan.length ? sudan : (cached && Array.isArray(cached.sudan) ? cached.sudan : []),
     updatedAt: new Date().toISOString(),
     partial: !world.length || !sudan.length,
   };
@@ -790,7 +797,7 @@ async function getTrending(origin, fresh = false) {
       await cache.put(key, new Response(JSON.stringify(data), {
         headers: {
           "content-type": "application/json; charset=utf-8",
-          "cache-control": "public, max-age=600",
+          "cache-control": "public, max-age=3600",
         },
       }));
     } catch { /* cache write failure is non-fatal */ }
@@ -822,7 +829,7 @@ async function handleApi(request, env) {
     const fresh = url.searchParams.get("fresh") === "1";
     const data = await getTrending(url.origin, fresh);
     if (fresh) return json(data, 200, { "cache-control": "no-store" });
-    return json(data, 200, { "cache-control": "public, max-age=300, stale-while-revalidate=300" });
+    return json(data, 200, { "cache-control": "public, max-age=60, stale-while-revalidate=60" });
   }
 
   if (path === "/api/login") {

@@ -596,7 +596,10 @@ console.log("مرحبًا من " + site);</code></pre>
       html = viewNotFound();
     }
 
+    app.classList.remove("page-enter");
     app.innerHTML = html;
+    void app.offsetWidth;
+    app.classList.add("page-enter");
     closeMenu();
     highlightNav(activeCat, parts[0]);
     if (window.Prism) window.Prism.highlightAllUnder(app);
@@ -678,6 +681,8 @@ console.log("مرحبًا من " + site);</code></pre>
     nav.classList.remove("open");
     btn.setAttribute("aria-expanded", "false");
     document.body.classList.remove("menu-open");
+    const backdrop = $("#menuBackdrop");
+    if (backdrop) backdrop.setAttribute("aria-hidden", "true");
   }
 
   function initChrome() {
@@ -699,18 +704,24 @@ console.log("مرحبًا من " + site);</code></pre>
 
     const navMenu = $("#mainNav");
     const menuToggle = $("#menuToggle");
+    const menuBackdrop = $("#menuBackdrop");
     const closeDropdown = () => {
       if (!navMenu.classList.contains("open")) return;
-      navMenu.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("menu-open");
+      closeMenu();
     };
     menuToggle.addEventListener("click", (e) => {
       e.stopPropagation();
       const open = navMenu.classList.toggle("open");
       menuToggle.setAttribute("aria-expanded", String(open));
       document.body.classList.toggle("menu-open", open);
+      if (menuBackdrop) menuBackdrop.setAttribute("aria-hidden", String(!open));
     });
+    if (menuBackdrop) {
+      menuBackdrop.addEventListener("click", () => {
+        closeDropdown();
+        menuToggle.focus();
+      });
+    }
     document.addEventListener("click", (e) => {
       if (!navMenu.classList.contains("open")) return;
       if (navMenu.contains(e.target) && e.target.closest("a")) return closeDropdown();
@@ -737,6 +748,9 @@ console.log("مرحبًا من " + site);</code></pre>
         if (q) { location.hash = "#/search/" + encodeURIComponent(q); searchBar.hidden = true; }
       }
     });
+
+    initSpotlight();
+    initHeroParallax();
 
     window.addEventListener("scroll", () => {
       $("#siteHeader").classList.toggle("scrolled", window.scrollY > 8);
@@ -765,6 +779,62 @@ console.log("مرحبًا من " + site);</code></pre>
       if (mq.addEventListener) mq.addEventListener("change", onScheme);
       else if (mq.addListener) mq.addListener(onScheme);
     }
+  }
+
+  function initSpotlight() {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const selector = ".post-card, .featured-card, .lab-card, .widget:not(.newsletter), .gh-card, .value-card, .contact-card, .article-paper";
+    let pending = null;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      if (!pending) return;
+      const { el, x, y } = pending;
+      pending = null;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${Math.round(x - r.left)}px`);
+      el.style.setProperty("--my", `${Math.round(y - r.top)}px`);
+    };
+    document.addEventListener("pointermove", (e) => {
+      const el = e.target.closest && e.target.closest(selector);
+      if (!el) return;
+      pending = { el, x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(paint);
+    }, { passive: true });
+    document.addEventListener("pointerout", (e) => {
+      const el = e.target.closest && e.target.closest(selector);
+      if (!el || el.contains(e.relatedTarget)) return;
+      el.style.removeProperty("--mx");
+      el.style.removeProperty("--my");
+    }, { passive: true });
+  }
+
+  function initHeroParallax() {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let pending = null;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      if (!pending) return;
+      const { hero, x, y } = pending;
+      pending = null;
+      const r = hero.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      hero.style.setProperty("--px", ((x - r.left) / r.width - 0.5).toFixed(3));
+      hero.style.setProperty("--py", ((y - r.top) / r.height - 0.5).toFixed(3));
+    };
+    document.addEventListener("pointermove", (e) => {
+      const hero = e.target.closest && e.target.closest(".hero");
+      if (!hero) return;
+      pending = { hero, x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(paint);
+    }, { passive: true });
+    document.addEventListener("pointerout", (e) => {
+      const hero = e.target.closest && e.target.closest(".hero");
+      if (!hero || hero.contains(e.relatedTarget)) return;
+      hero.style.removeProperty("--px");
+      hero.style.removeProperty("--py");
+    }, { passive: true });
   }
 
   function syncThemeColor() {

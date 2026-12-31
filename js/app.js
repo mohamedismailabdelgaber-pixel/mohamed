@@ -334,6 +334,104 @@
       </section>`;
   }
 
+  function viewLab() {
+    document.title = `مختبر تطوير المواقع — ${SITE.name}`;
+    return `
+      ${pageHead("مختبر تطوير المواقع", "مكوّنات ومكتبات مفتوحة المصدر من GitHub، جرّبناها داخل الموقع وتعمل مباشرة هنا.", "المختبر")}
+      <section class="section lab-section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>مكوّنات حيّة</h2>
+              <p>تفاعل مع العناصر التالية؛ كلها تعمل فعليًا داخل الصفحة</p>
+            </div>
+          </div>
+
+          <div class="lab-grid">
+            <article class="lab-card">
+              <div class="lab-card-head"><span class="lab-badge">GitHub · MIT</span><span class="lab-status">مجرّب</span></div>
+              <h3>Vanilla-Tilt.js</h3>
+              <p>بطاقة حقيقية من HTML تميل ثلاثي الأبعاد مع حركة المؤشر، وتعمل باللمس أيضًا.</p>
+              <div class="tilt-demo" data-tilt data-tilt-max="16" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.28">
+                <span class="tilt-orb"></span>
+                <strong>مرّر المؤشر هنا</strong>
+                <small>بطاقة ثلاثية الأبعاد — ليست صورة</small>
+              </div>
+              <a class="lab-link" href="https://github.com/micku7zu/vanilla-tilt.js" target="_blank" rel="noopener">micku7zu/vanilla-tilt.js ←</a>
+            </article>
+
+            <article class="lab-card">
+              <div class="lab-card-head"><span class="lab-badge">GitHub · MIT</span><span class="lab-status">مجرّب</span></div>
+              <h3>Prism.js</h3>
+              <p>تظليل أكواد خفيف يعمل محليًا داخل الموقع، مع زر نسخ يظهر تلقائيًا على كل كتلة كود.</p>
+              <pre class="lab-code"><code class="language-js">const site = "محمد للشروحات";
+const labs = ["Prism", "Vanilla-Tilt"];
+console.log("مرحبًا من " + site);</code></pre>
+              <a class="lab-link" href="https://github.com/PrismJS/prism" target="_blank" rel="noopener">PrismJS/prism ←</a>
+            </article>
+
+            <article class="lab-card">
+              <div class="lab-card-head"><span class="lab-badge">Web API</span><span class="lab-status">مجرّب</span></div>
+              <h3>زر النسخ والإشعارات</h3>
+              <p>نسخ إلى الحافظة عبر Clipboard API مع بديل تلقائي، وإشعار توضيحي عند النجاح.</p>
+              <pre class="lab-code"><code class="language-css">.post-card {
+  border-radius: 20px;
+  transition: transform .25s ease;
+}</code></pre>
+              <button class="lab-btn" id="labToastBtn" type="button">جرّب الإشعار التوضيحي</button>
+            </article>
+
+            <article class="lab-card">
+              <div class="lab-card-head"><span class="lab-badge">GitHub · ISC</span><span class="lab-status">مجرّب</span></div>
+              <h3>Lucide Icons</h3>
+              <p>أيقونات SVG متجهية بأسلوب موحّد؛ نستخدمها مضمّنة داخل الصفحة دون طلبات خارجية.</p>
+              <div class="lab-icons" aria-hidden="true">
+                <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></span>
+                <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+                <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+                <span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              </div>
+              <a class="lab-link" href="https://github.com/lucide-icons/lucide" target="_blank" rel="noopener">lucide-icons/lucide ←</a>
+            </article>
+          </div>
+
+          <div class="section-head" style="margin-top:44px">
+            <div>
+              <h2>مشاريع GitHub مفتوحة المصدر</h2>
+              <p>مصادر موثوقة لتطوير مواقع أسرع وأخف</p>
+            </div>
+          </div>
+          <div class="gh-grid">
+            <a class="gh-card" href="https://github.com/PrismJS/prism" target="_blank" rel="noopener">
+              <strong>PrismJS/prism</strong>
+              <span>تظليل أكواد خفيف للمواقع — MIT</span>
+            </a>
+            <a class="gh-card" href="https://github.com/micku7zu/vanilla-tilt.js" target="_blank" rel="noopener">
+              <strong>micku7zu/vanilla-tilt.js</strong>
+              <span>تأثير ميل ثلاثي الأبعاد — MIT</span>
+            </a>
+            <a class="gh-card" href="https://github.com/lucide-icons/lucide" target="_blank" rel="noopener">
+              <strong>lucide-icons/lucide</strong>
+              <span>مجموعة أيقونات SVG متناسقة — ISC</span>
+            </a>
+            <a class="gh-card" href="https://github.com/alpinejs/alpine" target="_blank" rel="noopener">
+              <strong>alpinejs/alpine</strong>
+              <span>تفاعل خفيف في HTML — MIT</span>
+            </a>
+            <a class="gh-card" href="https://github.com/htmx/htmx" target="_blank" rel="noopener">
+              <strong>htmx/htmx</strong>
+              <span>تحديث أجزاء الصفحة بدون SPA — BSD-2-Clause</span>
+            </a>
+            <a class="gh-card" href="https://github.com/twbs/bootstrap" target="_blank" rel="noopener">
+              <strong>twbs/bootstrap</strong>
+              <span>إطار واجهات أمامية متكامل — MIT</span>
+            </a>
+          </div>
+          <p class="lab-note">المكوّنات التي تحمل شارة «مجرّب» تعمل فعليًا داخل هذه الصفحة، وملفات المكتبات مستضافة محليًا دون CDN خارجي.</p>
+        </div>
+      </section>`;
+  }
+
   function viewPage(slug) {
     const pg = (PAGES || []).find((x) => x.slug === slug);
     if (!pg) return viewNotFound();
@@ -486,6 +584,8 @@
       html = viewPage(parts[1]);
     } else if (parts[0] === "categories") {
       html = viewCategories();
+    } else if (parts[0] === "lab") {
+      html = viewLab();
     } else if (parts[0] === "search") {
       html = viewSearch(parts[1] || "");
     } else if (parts[0] === "about") {
@@ -499,6 +599,9 @@
     app.innerHTML = html;
     closeMenu();
     highlightNav(activeCat, parts[0]);
+    if (window.Prism) window.Prism.highlightAllUnder(app);
+    enhanceCodeBlocks();
+    initTiltCards();
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     initReveal();
     bindDynamic();
@@ -510,6 +613,7 @@
       let active = false;
       if (section === undefined) active = href === "#/";
       else if (cat) active = href === `#/category/${cat}`;
+      else if (section === "lab") active = href === "#/lab";
       else active = false;
       a.classList.toggle("active", active);
     });
@@ -682,6 +786,9 @@
   /* ---------------- Dynamic bindings per view ---------------- */
 
   function bindDynamic() {
+    const labToastBtn = $("#labToastBtn");
+    if (labToastBtn) labToastBtn.addEventListener("click", () => toast("هذا إشعار تجريبي من مختبر تطوير المواقع"));
+
     const hero = $("#heroSearch");
     if (hero) {
       hero.addEventListener("submit", (e) => {
@@ -796,6 +903,57 @@
       });
     }, { threshold: 0.08 });
     els.forEach((el) => io.observe(el));
+  }
+
+  function enhanceCodeBlocks() {
+    $$("pre", app).forEach((pre) => {
+      if (pre.querySelector(".code-copy") || !pre.querySelector("code")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy";
+      btn.textContent = "نسخ";
+      btn.setAttribute("aria-label", "نسخ الكود");
+      btn.addEventListener("click", async () => {
+        const code = pre.querySelector("code").innerText;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(code);
+          ok = true;
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = code;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand("copy"); } catch { ok = false; }
+          ta.remove();
+        }
+        if (ok) {
+          btn.textContent = "تم النسخ ✓";
+          btn.classList.add("copied");
+          toast("تم نسخ الكود إلى الحافظة");
+          setTimeout(() => { btn.textContent = "نسخ"; btn.classList.remove("copied"); }, 1800);
+        } else {
+          toast("تعذّر النسخ");
+        }
+      });
+      pre.appendChild(btn);
+    });
+  }
+
+  function initTiltCards() {
+    if (!window.VanillaTilt) return;
+    $$("[data-tilt]", app).forEach((el) => {
+      if (el.vanillaTilt) return;
+      window.VanillaTilt.init(el, {
+        max: Number(el.dataset.tiltMax) || 14,
+        speed: Number(el.dataset.tiltSpeed) || 400,
+        glare: el.hasAttribute("data-tilt-glare"),
+        "max-glare": Number(el.dataset.tiltMaxGlare) || 0.25,
+        scale: 1.015,
+      });
+    });
   }
 
   buildNav();

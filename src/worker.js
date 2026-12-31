@@ -405,28 +405,34 @@ function sanitizeHtml(input, maxLen = 200000) {
     s = s.replace(new RegExp(`<\\s*${tag}\\b[^>]*>[\\s\\S]*?<\\s*\\/\\s*${tag}\\s*>`, "gi"), "");
     s = s.replace(new RegExp(`<\\s*\\/?\\s*${tag}\\b[^>]*>`, "gi"), "");
   }
-  // Remove all inline event handlers and srcdoc.
-  s = s.replace(/\s+on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-  s = s.replace(/\s+srcdoc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-  // Validate URL-bearing attributes.
-  s = s.replace(
-    /\s+(href|src|xlink:href|action|formaction|poster|background|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
-    (m, attr, dq, sq, bare) => {
-      const val = String(dq ?? sq ?? bare ?? "").trim();
-      if (!isSafeContentUrl(val, attr.toLowerCase())) return "";
-      return ` ${attr}="${val.replace(/"/g, "&quot;").replace(/</g, "&lt;")}"`;
-    }
-  );
-  // Sanitize inline styles against CSS-based injection.
-  s = s.replace(/\s+style\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (m, dq, sq, bare) => {
-    const val = String(dq ?? sq ?? bare ?? "");
-    if (/expression\s*\(|javascript\s*:|vbscript\s*:|@import|behavior\s*:|url\s*\(\s*["']?\s*(?:javascript|data|vbscript)\s*:/i.test(val)) {
-      return "";
-    }
-    return ` style="${val.replace(/"/g, "&quot;").replace(/</g, "&lt;")}"`;
+  // Only rewrite attributes inside real HTML tags so escaped code samples
+  // such as &lt;script src=...&gt; keep their exact text.
+  s = s.replace(/<([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g, (m, tag, attrs) => {
+    let a = attrs;
+    // Remove all inline event handlers and srcdoc.
+    a = a.replace(/\s+on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+    a = a.replace(/\s+srcdoc\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+    // Validate URL-bearing attributes.
+    a = a.replace(
+      /\s+(href|src|xlink:href|action|formaction|poster|background|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+      (m2, attr, dq, sq, bare) => {
+        const val = String(dq ?? sq ?? bare ?? "").trim();
+        if (!isSafeContentUrl(val, attr.toLowerCase())) return "";
+        return ` ${attr}="${val.replace(/"/g, "&quot;").replace(/</g, "&lt;")}"`;
+      }
+    );
+    // Sanitize inline styles against CSS-based injection.
+    a = a.replace(/\s+style\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (m3, dq, sq, bare) => {
+      const val = String(dq ?? sq ?? bare ?? "");
+      if (/expression\s*\(|javascript\s*:|vbscript\s*:|@import|behavior\s*:|url\s*\(\s*["']?\s*(?:javascript|data|vbscript)\s*:/i.test(val)) {
+        return "";
+      }
+      return ` style="${val.replace(/"/g, "&quot;").replace(/</g, "&lt;")}"`;
+    });
+    // Remove dangerous protocols left in odd attribute contexts.
+    a = a.replace(/(?:javascript|vbscript|data)\s*:/gi, "");
+    return `<${tag}${a}>`;
   });
-  // Remove dangerous protocols left in odd attribute contexts.
-  s = s.replace(/(?:javascript|vbscript|data)\s*:/gi, "");
   return s;
 }
 

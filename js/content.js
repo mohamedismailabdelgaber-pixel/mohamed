@@ -3,7 +3,13 @@ var SITE = {
   "brand": "محمد إسماعيل",
   "tagline": "منصة عربية للشروحات والبرامج والتطبيقات",
   "description": "موقع شامل يقدّم شروحات ومقالات في التقنية وبرامج الحاسوب وتطبيقات أندرويد وآيفون ولينكس، إضافة إلى الدين والصحة والتعليم والأخبار والثقافة والرياضة.",
-  "email": "mohamed@example.com"
+  "email": "mohamed@example.com",
+  "heroTitle": "مرحبًا بك في محمد للشروحات",
+  "heroLead": "شروحات تقنية ومقالات متنوعة، وأدلة عملية لبرامج الحاسوب وتطبيقات أندرويد وآيفون ولينكس — محتوى مبسّط يفيدك في يومك.",
+  "primaryColor": "#1b3a8c",
+  "logoUrl": "",
+  "commentsEnabled": "1",
+  "footer_json": "[]"
 };
 
 var CATEGORIES = [
@@ -66,10 +72,34 @@ var CATEGORIES = [
     "slug": "linux",
     "name": "برامج لينكس",
     "color": "#ea580c"
+  },
+  {
+    "slug": "webdev",
+    "name": "تطوير المواقع",
+    "color": "#0f766e"
   }
 ];
 
 var POSTS = [
+  {
+    "slug": "open-source-web-dev-snippets",
+    "title": "أفضل مكتبات ومكوّنات مفتوحة المصدر لتطوير المواقع من GitHub",
+    "cat": "webdev",
+    "date": "2026-12-31",
+    "read": 6,
+    "featured": false,
+    "tags": [
+      "تطوير المواقع",
+      "GitHub",
+      "مفتوح المصدر",
+      "جافاسكربت"
+    ],
+    "excerpt": "جولة عملية في مكتبات خفيفة موجودة على GitHub: Prism.js لتظليل الأكواد، Vanilla-Tilt لتأثير ثلاثي الأبعاد، Lucide للأيقونات، وبدائل حديثة مثل Alpine.js وhtmx — مع تجربة حيّة داخل الموقع.",
+    "body": "<p>تطوير موقع سريع وخفيف لا يحتاج إعادة اختراع كل شيء؛ هناك مشاريع مفتوحة المصدر على GitHub تحل مشكلات شائعة بأسطر قليلة. في هذا الدليل نستعرض مكتبات جرّبناها فعليًا داخل موقع «محمد للشروحات»، مع روابط مستودعاتها وتراخيصها.</p>\n<h2>لماذا مكتبات من GitHub؟</h2>\n<ul>\n  <li><strong>شفافية:</strong> تستطيع قراءة الشيفرة قبل تشغيلها في متصفح زوارك.</li>\n  <li><strong>تراخيص واضحة:</strong> MIT وISC وApache-2.0 تسمح بالاستخدام التجاري مع حفظ حقوق النشر.</li>\n  <li><strong>خفّة الحجم:</strong> المكتبات الصغيرة أسهل في الصيانة ولا تبطئ الصفحة.</li>\n  <li><strong>مجتمع نشط:</strong> المشكلات والتحسينات تظهر علنًا وتُعالج بسرعة.</li>\n</ul>\n<h2>1. Prism.js — تظليل الأكواد</h2>\n<p><a href=\"https://github.com/PrismJS/prism\" target=\"_blank\" rel=\"noopener\">PrismJS/prism</a> مكتبة خفيفة (MIT) لتلوين أكواد JavaScript وHTML وCSS داخل المقالات. نستخدمها هنا في كل كتلة كود، ويعمل زر النسخ تلقائيًا بجانبها.</p>\n<pre><code class=\"language-js\">import Prism from &quot;prismjs&quot;;\nimport &quot;prismjs/components/prism-javascript&quot;;\n\nPrism.highlightAll();</code></pre>\n<h2>2. Vanilla-Tilt.js — بطاقة ثلاثية الأبعاد</h2>\n<p><a href=\"https://github.com/micku7zu/vanilla-tilt.js\" target=\"_blank\" rel=\"noopener\">micku7zu/vanilla-tilt.js</a> يضيف ميلًا ثلاثي الأبعاد لأي عنصر HTML عند تحريك المؤشر (MIT). يكفي وضع السمات على العنصر ثم استدعاء المكتبة مرة واحدة.</p>\n<pre><code class=\"language-html\">&lt;div class=&quot;card&quot; data-tilt data-tilt-max=&quot;14&quot; data-tilt-glare&gt;\n  بطاقة تفاعلية\n&lt;/div&gt;\n&lt;script src=&quot;vendor/vanilla-tilt.min.js&quot;&gt;&lt;/script&gt;</code></pre>\n<h2>3. Lucide — أيقونات SVG</h2>\n<p><a href=\"https://github.com/lucide-icons/lucide\" target=\"_blank\" rel=\"noopener\">lucide-icons/lucide</a> مجموعة أيقونات متجهية متسقة (ISC). يمكن تضمين الأيقونة مباشرة كـ SVG داخل الصفحة دون طلب شبكة إضافي، وهذا ما نفعله في أزرار البحث والمظهر والقائمة.</p>\n<h2>4. Alpine.js و htmx — تفاعل بلا تعقيد</h2>\n<p>إذا كنت تحتاج تفاعلًا بسيطًا (فتح قائمة، تبديل تبويب، إرسال نموذج) فـ <a href=\"https://github.com/alpinejs/alpine\" target=\"_blank\" rel=\"noopener\">alpinejs/alpine</a> (MIT) و<a href=\"https://github.com/htmx/htmx\" target=\"_blank\" rel=\"noopener\">htmx/htmx</a> (BSD-2-Clause) يوفران بديلًا خفيفًا عن أطر العمل الكبيرة. راجع سياسة CSP في موقعك قبل إضافة أي مكتبة تعتمد على eval.</p>\n<h2>جرّبها مباشرة على الموقع</h2>\n<p>فتحنا صفحة <a href=\"#/lab\">مختبر تطوير المواقع</a> لتجربة المكوّنات حيًّا: بطاقة ثلاثية الأبعاد تستجيب للماوس واللمس، كتلة كود مظللة مع زر نسخ، وإشعار توضيحي. كل المكتبات مستضافة محليًا من ملفات الموقع ولا نعتمد على CDN خارجي.</p>\n<h2>نصائح قبل الدمج</h2>\n<ol>\n  <li><strong>احترم الترخيص:</strong> أبقِ ملف LICENSE أو الإشعار في مستودعك.</li>\n  <li><strong>ثبّت الإصدار:</strong> استخدم رقم إصدار محددًا بدل «الأحدث» لتفادي المفاجآت.</li>\n  <li><strong>استضف محليًا:</strong> انسخ الملفات إلى <code>vendor/</code> بدل تحميلها من CDN.</li>\n  <li><strong>اختبر الأداء:</strong> راقب حجم الحزمة واستخدم تحميلًا مؤجلًا للمكتبات غير الضرورية.</li>\n</ol>",
+    "status": "published",
+    "cover": "/api/media/ef7f48c0dc941d47",
+    "cover_caption": "صورة توضيحية أصلية: مكتبات تطوير مواقع مفتوحة المصدر من GitHub — تصميم محمد للشروحات."
+  },
   {
     "slug": "best-computer-programs-2026",
     "title": "أفضل برامج الكمبيوتر الأساسية 2026: حزمة متكاملة تبدأ بها من الصفر",
@@ -88,6 +118,25 @@ var POSTS = [
     "status": "published",
     "cover": "/api/media/7dccd3b98fc2e132",
     "cover_caption": "صورة توضيحية: حاسوب محمول لبدء حزمة البرامج الأساسية — المصدر: Negative Space (CC0)."
+  },
+  {
+    "slug": "copy-code-button-tutorial",
+    "title": "زر نسخ الكود وتظليل الأكواد: دليل تطبيقي لمقالاتك البرمجية",
+    "cat": "webdev",
+    "date": "2026-12-30",
+    "read": 5,
+    "featured": false,
+    "tags": [
+      "Prism",
+      "Clipboard",
+      "جافاسكربت",
+      "واجهة المستخدم"
+    ],
+    "excerpt": "خطوات عملية لإضافة تظليل احترافي للأكواد وزر نسخ تلقائي إلى مقالك، مع بديل يعمل في كل المتصفحات وتحسينات للوصولية.",
+    "body": "<p>أي مقال تقني يحتوي كتلة كود يحتاج إلى شيئين: ألوان تسهّل القراءة، وزر ينسخ الكود بضغطة بدل تحديده يدويًا. في هذا الدرس نطبّق الحل نفسه المستخدم في <a href=\"#/lab\">مختبر تطوير المواقع</a> خطوة بخطوة.</p>\n<h2>لماذا زر النسخ مهم؟</h2>\n<p>القارئ يريد تجربة الأمر فورًا، وتحديد الكود على الهاتف مزعج. زر النسخ يقلّل الاحتكاك ويزيد فرصة تطبيق الشرح. المهم أن يعمل على الهاتف والحاسوب، وأن يخبر المستخدم بنجاح العملية.</p>\n<h2>الخطوة 1: تظليل الكود مع Prism</h2>\n<p>أضف ملفي Prism إلى موقعك ثم ضع الصنف <code>language-js</code> على وسم <code>code</code>:</p>\n<pre><code class=\"language-html\">&lt;link rel=&quot;stylesheet&quot; href=&quot;vendor/prism.css&quot;&gt;\n&lt;script src=&quot;vendor/prism.js&quot;&gt;&lt;/script&gt;\n\n&lt;pre&gt;&lt;code class=&quot;language-js&quot;&gt;const app = &quot;محمد للشروحات&quot;;&lt;/code&gt;&lt;/pre&gt;</code></pre>\n<p>ثم استدعِ <code>Prism.highlightAll()</code> بعد إدراج المحتوى في الصفحة:</p>\n<pre><code class=\"language-js\">function renderArticle(html) {\n  document.getElementById(&quot;app&quot;).innerHTML = html;\n  if (window.Prism) Prism.highlightAllUnder(app);\n}</code></pre>\n<h2>الخطوة 2: زر النسخ عبر Clipboard API</h2>\n<p>أضف زرًا لكل كتلة كود، واستخدم <code>navigator.clipboard.writeText</code> لنسخ النص:</p>\n<pre><code class=\"language-js\">document.querySelectorAll(&quot;pre&quot;).forEach((pre) =&gt; {\n  const btn = document.createElement(&quot;button&quot;);\n  btn.type = &quot;button&quot;;\n  btn.className = &quot;code-copy&quot;;\n  btn.textContent = &quot;نسخ&quot;;\n  btn.setAttribute(&quot;aria-label&quot;, &quot;نسخ الكود&quot;);\n\n  btn.addEventListener(&quot;click&quot;, async () =&gt; {\n    const code = pre.querySelector(&quot;code&quot;).innerText;\n    try {\n      await navigator.clipboard.writeText(code);\n      btn.textContent = &quot;تم النسخ ✓&quot;;\n    } catch {\n      btn.textContent = &quot;تعذّر النسخ&quot;;\n    }\n  });\n\n  pre.appendChild(btn);\n});</code></pre>\n<h2>الخطوة 3: بديل للمتصفحات القديمة</h2>\n<p>عندما لا تتوفر واجهة الحافظة (مثل بعض صفحات HTTP القديمة) استخدم <code>textarea</code> مؤقتًا مع <code>execCommand(\"copy\")</code>:</p>\n<pre><code class=\"language-js\">function fallbackCopy(text) {\n  const ta = document.createElement(&quot;textarea&quot;);\n  ta.value = text;\n  ta.style.position = &quot;fixed&quot;;\n  ta.style.opacity = &quot;0&quot;;\n  document.body.appendChild(ta);\n  ta.select();\n  document.execCommand(&quot;copy&quot;);\n  ta.remove();\n}</code></pre>\n<h2>الخطوة 4: CSS والوصولية</h2>\n<p>ثبّت الزر في أعلى الكتلة واجعل حالته واضحة، مع إبقاء الفأرة ولوحة المفاتيح تعملان:</p>\n<pre><code class=\"language-css\">pre { position: relative; }\n.code-copy {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  border-radius: 8px;\n  padding: 4px 10px;\n  cursor: pointer;\n}\n.code-copy:focus-visible {\n  outline: 2px solid #ffd66e;\n  outline-offset: 2px;\n}</code></pre>\n<h2>اختبره الآن</h2>\n<p>كتل الكود في هذا المقال وهذه الصفحة تستخدم الإضافة نفسها. جرّب زر «نسخ» في أي كتلة، أو افتح <a href=\"#/lab\">مختبر تطوير المواقع</a> لتجربة الإشعارات وبطاقة Vanilla-Tilt أيضًا.</p>",
+    "status": "published",
+    "cover": "/api/media/b460533bf6fdb8e5",
+    "cover_caption": "صورة توضيحية أصلية: زر نسخ الكود وتظليل الأكواد — تصميم محمد للشروحات."
   },
   {
     "slug": "weekly-news-roundup",
@@ -123,6 +172,25 @@ var POSTS = [
     "status": "published",
     "cover": "/api/media/2fadc6fabea60dce",
     "cover_caption": "صورة توضيحية: سطح مكتب Debian مع برامج مفتوحة المصدر — المصدر: مشروع Debian عبر ويكيميديا كومنز (GPL)."
+  },
+  {
+    "slug": "css-3d-tilt-effects",
+    "title": "تأثيرات CSS وحركة جاهزة من GitHub لتحسين واجهة موقعك",
+    "cat": "webdev",
+    "date": "2026-12-29",
+    "read": 5,
+    "featured": false,
+    "tags": [
+      "CSS",
+      "Vanilla-Tilt",
+      "حركة",
+      "أداء"
+    ],
+    "excerpt": "لمسات بصرية تجعل الواجهة أكثر حيوية: ميل ثلاثي الأبعاد مع Vanilla-Tilt، ظهور تدريجي بـ IntersectionObserver، وإشعارات Toast خفيفة — مع قواعد الأداء وتقليل الحركة.",
+    "body": "<p>الحركة الهادئة تجعل الموقع يبدو أحدث، لكن الإفراط فيها يشتت القارئ ويستهلك بطارية الهاتف. نستعرض هنا تأثيرات خفيفة مفتوحة المصدر من GitHub، مع قواعد الاستخدام والاختبار.</p>\n<h2>1. ميل ثلاثي الأبعاد مع Vanilla-Tilt.js</h2>\n<p>مناسب لبطاقات المميزات ومعاينات المنتجات. أضف <code>data-tilt</code> إلى العنصر ثم فعّل المكتبة:</p>\n<pre><code class=\"language-html\">&lt;article class=&quot;feature-card&quot; data-tilt data-tilt-max=&quot;12&quot;\n         data-tilt-speed=&quot;400&quot; data-tilt-glare data-tilt-max-glare=&quot;0.25&quot;&gt;\n  &lt;h3&gt;ميزة جديدة&lt;/h3&gt;\n  &lt;p&gt;حرّك المؤشر فوق البطاقة&lt;/p&gt;\n&lt;/article&gt;</code></pre>\n<pre><code class=\"language-js\">VanillaTilt.init(document.querySelectorAll(&quot;[data-tilt]&quot;), {\n  max: 12,\n  speed: 400,\n  glare: true,\n  &quot;max-glare&quot;: 0.25,\n});</code></pre>\n<p>أضف في CSS خصائص مثل <code>transform-style: preserve-3d</code> و<code>will-change: transform</code> داخل العنصر فقط، ولا تضع التأثير على النصوص الطويلة حتى لا يصعب التمرير.</p>\n<h2>2. ظهور تدريجي عند التمرير</h2>\n<p>بدل تحميل مكتبات حركة كبيرة، استخدم <code>IntersectionObserver</code> المدمج في المتصفح:</p>\n<pre><code class=\"language-js\">const io = new IntersectionObserver((entries) =&gt; {\n  entries.forEach((entry) =&gt; {\n    if (entry.isIntersecting) {\n      entry.target.classList.add(&quot;visible&quot;);\n      io.unobserve(entry.target);\n    }\n  });\n}, { threshold: 0.08 });\n\ndocument.querySelectorAll(&quot;.reveal&quot;).forEach((el) =&gt; io.observe(el));</code></pre>\n<pre><code class=\"language-css\">.reveal {\n  opacity: 0;\n  transform: translateY(20px);\n  transition: opacity .6s ease, transform .6s ease;\n}\n.reveal.visible {\n  opacity: 1;\n  transform: none;\n}</code></pre>\n<h2>3. إشعارات Toast خفيفة</h2>\n<p>الإشعار المؤقت مناسب لرسائل «تم النسخ» و«تم الإرسال». اجعله عنصرًا واحدًا في الصفحة واستخدم مؤقتًا لإخفائه:</p>\n<pre><code class=\"language-js\">let timer;\nfunction toast(message) {\n  const el = document.getElementById(&quot;toast&quot;);\n  el.textContent = message;\n  el.classList.add(&quot;show&quot;);\n  clearTimeout(timer);\n  timer = setTimeout(() =&gt; el.classList.remove(&quot;show&quot;), 2600);\n}</code></pre>\n<h2>4. احترم تقليل الحركة</h2>\n<p>بعض المستخدمين يفضّلون تقليل الحركة لأسباب صحية. استخدم استعلام الوسائط التالي وأوقف الحركات:</p>\n<pre><code class=\"language-css\">@media (prefers-reduced-motion: reduce) {\n  * { animation: none !important; transition: none !important; }\n  .reveal { opacity: 1; transform: none; }\n}</code></pre>\n<h2>قواعد الأداء</h2>\n<ul>\n  <li>حرّك فقط <code>transform</code> و<code>opacity</code> ولا تحرّك الخصائص التي تعيد ترتيب الصفحة.</li>\n  <li>لا تفعّل تأثيرات على عشرات البطاقات في شاشة واحدة.</li>\n  <li>جرّب على هاتف حقيقي وتأكد من عدم وجود اهتزاز أو تأخر في التمرير.</li>\n</ul>\n<p>كل ما سبق مجرّب داخل <a href=\"#/lab\">مختبر تطوير المواقع</a>؛ افتح الصفحة وحرّك المؤشر فوق بطاقة Vanilla-Tilt ثم اضغط زر الإشعار لتشاهد النتيجة.</p>",
+    "status": "published",
+    "cover": "/api/media/900bf02009ad0f10",
+    "cover_caption": "صورة توضيحية أصلية: تأثيرات CSS وحركة جاهزة من GitHub — تصميم محمد للشروحات."
   },
   {
     "slug": "learn-programming-from-zero",
@@ -511,6 +579,10 @@ var NAV = [
     "href": "#/category/tech"
   },
   {
+    "label": "تطوير المواقع",
+    "href": "#/category/webdev"
+  },
+  {
     "label": "برامج الحاسوب",
     "href": "#/category/software"
   },
@@ -525,6 +597,10 @@ var NAV = [
   {
     "label": "لينكس",
     "href": "#/category/linux"
+  },
+  {
+    "label": "المختبر",
+    "href": "#/lab"
   },
   {
     "label": "المزيد",

@@ -1,0 +1,8 @@
+Vendored open-source assets used by محمد للشروحات
+
+- Prism.js 1.29.0 — https://github.com/PrismJS/prism — MIT License
+  Files: prism.js, prism.css
+- Vanilla-Tilt.js 1.8.1 — https://github.com/micku7zu/vanilla-tilt.js — MIT License
+  File: vanilla-tilt.min.js
+
+Both libraries are loaded locally from this directory (no third-party runtime CDN).

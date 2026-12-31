@@ -1584,3 +1584,163 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
   .article-title { font-size: 1.38rem !important; }
   .article-lead { font-size: 0.95rem; }
 }
+
+/* ---------- Web Dev Lab ---------- */
+.lab-section { background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 4%, var(--bg)), var(--bg) 380px); }
+.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.lab-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.lab-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lab-badge { font-size: 0.74rem; font-weight: 700; color: var(--primary-2); background: var(--primary-soft); border: 1px solid var(--border); border-radius: 99px; padding: 4px 11px; direction: ltr; }
+.lab-status { font-size: 0.74rem; font-weight: 800; color: var(--success); background: var(--success-soft); border-radius: 99px; padding: 4px 11px; }
+.lab-card h3 { margin: 0; font-size: 1.15rem; }
+.lab-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.85; }
+.tilt-demo {
+  position: relative;
+  min-height: 158px;
+  border-radius: 16px;
+  background: var(--grad-hero);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  padding: 20px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt-demo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+.tilt-orb {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 214, 110, 0.9), rgba(255, 214, 110, 0.05) 65%);
+  filter: blur(1px);
+  opacity: 0.7;
+  transform: translateZ(-20px);
+}
+.tilt-demo strong, .tilt-demo small { position: relative; z-index: 1; transform: translateZ(24px); }
+.tilt-demo strong { font-family: var(--font-head); font-size: 1.08rem; }
+.tilt-demo small { color: rgba(255, 255, 255, 0.78); font-size: 0.78rem; }
+.lab-link { margin-top: auto; font-size: 0.82rem; font-weight: 700; color: var(--primary-2); direction: ltr; text-align: left; align-self: flex-start; }
+.lab-link:hover { color: var(--primary-3); }
+.lab-code {
+  margin: 0;
+  background: #0c1730 !important;
+  color: #e6eeff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+.lab-code code { background: transparent !important; border: none !important; padding: 0 !important; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; display: block; white-space: pre; }
+.lab-btn {
+  align-self: flex-start;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 18px;
+  background: var(--grad-primary);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+.lab-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.lab-icons { display: flex; gap: 10px; flex-wrap: wrap; }
+.lab-icons span { width: 50px; height: 50px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary-2); border: 1px solid var(--border); }
+.gh-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.gh-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  color: var(--text);
+  min-width: 0;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.gh-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--primary-2); color: var(--text); }
+.gh-card strong { font-size: 0.88rem; direction: ltr; text-align: left; color: var(--text); overflow-wrap: anywhere; }
+.gh-card span { font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+.lab-note { margin: 18px 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.8; }
+
+/* Code copy button (used with Prism on article and lab code blocks) */
+.post-content pre { position: relative; }
+.code-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e6eeff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.code-copy:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); }
+.code-copy.copied { background: #17794a; border-color: #2fae70; }
+
+@media (max-width: 860px) {
+  .lab-grid { grid-template-columns: 1fr; }
+  .gh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .gh-grid { grid-template-columns: 1fr; }
+  .lab-card { padding: 18px; }
+}
+
+/* Desktop nav with 8+ links: tighten spacing before the mobile breakpoint */
+@media (min-width: 1061px) and (max-width: 1340px) {
+  .header-inner { gap: 10px; }
+  .main-nav { gap: 1px; }
+  .main-nav a { padding: 8px 10px; font-size: 0.85rem; }
+}
+
+/* Arabic fallback inside code blocks and copy buttons */
+.post-content pre code,
+.post-content pre,
+.lab-code,
+.lab-code code,
+pre[class*="language-"],
+code[class*="language-"] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "IBM Plex Sans Arabic", "Tajawal", monospace !important;
+}
+.code-copy { font-family: var(--font) !important; direction: rtl; }

@@ -259,7 +259,8 @@
 
     return `
       <section class="section article-section">
-        <div class="wrap article-wrap">
+        <div class="wrap post-layout">
+          <div class="article-main">
             <article class="post-article article-paper">
               <a class="article-kicker" href="#/category/${c.slug}" style="color:${c.color}">${esc(c.name)}</a>
               <h1 class="article-title">${esc(p.title)}</h1>
@@ -327,6 +328,8 @@
               </div>
               <div class="posts-grid">${rel.map(postCard).join("")}</div>
             </div>` : ""}
+          </div>
+          ${sidebar(topByRead(), p.slug)}
         </div>
       </section>`;
   }

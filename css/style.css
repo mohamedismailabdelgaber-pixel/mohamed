@@ -1477,7 +1477,9 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 
 /* ---------- Editorial article style (news-style layout) ---------- */
 .article-section { padding-top: 30px; background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, var(--bg)), var(--bg) 420px); }
-.article-wrap { max-width: 900px; margin-inline: auto; }
+.article-main { min-width: 0; }
+.article-main .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .article-main .posts-grid { grid-template-columns: 1fr; } }
 .article-paper {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1550,6 +1552,7 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .article-paper .post-content { font-size: 1.05rem; line-height: 2; }
 @media (max-width: 640px) {
   .article-section { padding-top: 16px; }
+  .article-main .posts-grid { grid-template-columns: 1fr; }
   .article-paper { border-radius: 18px; padding: 20px 16px 26px; }
   .article-title { line-height: 1.45; }
   .article-lead { line-height: 1.8; margin-bottom: 20px; }

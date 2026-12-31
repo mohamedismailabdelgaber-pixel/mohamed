@@ -720,16 +720,25 @@ function parseNewsItems(xml, limit = 6, defaultSource = "", filter = null) {
 }
 
 async function fetchTrendingFeed(feed, limit) {
-  const res = await fetch(feed.url, {
-    headers: {
-      "user-agent": "Mozilla/5.0 (compatible; MohamedSite/1.0; +https://m.mhs1.workers.dev/)",
-      "accept": "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
-      "accept-language": "ar,en;q=0.8",
-    },
-    cf: { cacheTtl: 600, cacheEverything: true },
-  });
-  if (!res.ok) throw new Error(`${feed.source || feed.url} ${res.status}`);
-  const xml = await res.text();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  let res;
+  let xml;
+  try {
+    res = await fetch(feed.url, {
+      headers: {
+        "user-agent": "Mozilla/5.0 (compatible; MohamedSite/1.0; +https://m.mhs1.workers.dev/)",
+        "accept": "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
+        "accept-language": "ar,en;q=0.8",
+      },
+      signal: controller.signal,
+      cf: { cacheTtl: 600, cacheEverything: true },
+    });
+    if (!res.ok) throw new Error(`${feed.source || feed.url} ${res.status}`);
+    xml = await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
   const items = parseNewsItems(xml, feed.filter ? 40 : limit, feed.source || "", feed.filter || null);
   if (!items.length) throw new Error(`${feed.source || feed.url} empty`);
   return items.slice(0, limit);
@@ -759,7 +768,27 @@ async function fetchTrendingGroup(feeds, limit, exclude = null) {
   return merged;
 }
 
-async function getTrending(origin, fresh = false) {
+async function readStoredNews(env) {
+  if (!env || !env.DB) return null;
+  try {
+    const row = await env.DB.prepare("SELECT payload FROM news_cache WHERE id = 1").first();
+    if (!row || !row.payload) return null;
+    const data = JSON.parse(row.payload);
+    if (!data || !Array.isArray(data.world) || !Array.isArray(data.sudan)) return null;
+    return data;
+  } catch { return null; }
+}
+
+async function writeStoredNews(env, data) {
+  if (!env || !env.DB) return;
+  try {
+    await env.DB.prepare(
+      "INSERT INTO news_cache (id, payload, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at"
+    ).bind(JSON.stringify(data), data.updatedAt || new Date().toISOString()).run();
+  } catch { /* best-effort archive */ }
+}
+
+async function getTrending(env, origin, fresh = false) {
   const REFRESH_MS = 60 * 1000;
   let cache = null;
   try { cache = caches.default; } catch { /* cache unavailable */ }
@@ -771,6 +800,7 @@ async function getTrending(origin, fresh = false) {
       if (hit) cached = await hit.json();
     } catch { /* ignore corrupt cache */ }
   }
+  if (!cached) cached = await readStoredNews(env);
   if (cached && !fresh) {
     const age = Date.now() - Date.parse(cached.updatedAt || 0);
     if (Number.isFinite(age) && age >= 0 && age < REFRESH_MS) return cached;
@@ -792,12 +822,13 @@ async function getTrending(origin, fresh = false) {
     updatedAt: new Date().toISOString(),
     partial: !world.length || !sudan.length,
   };
+  await writeStoredNews(env, data);
   if (cache) {
     try {
       await cache.put(key, new Response(JSON.stringify(data), {
         headers: {
           "content-type": "application/json; charset=utf-8",
-          "cache-control": "public, max-age=3600",
+          "cache-control": "public, max-age=604800",
         },
       }));
     } catch { /* cache write failure is non-fatal */ }
@@ -827,7 +858,7 @@ async function handleApi(request, env) {
 
   if (path === "/api/trending" && method === "GET") {
     const fresh = url.searchParams.get("fresh") === "1";
-    const data = await getTrending(url.origin, fresh);
+    const data = await getTrending(env, url.origin, fresh);
     if (fresh) return json(data, 200, { "cache-control": "no-store" });
     return json(data, 200, { "cache-control": "public, max-age=60, stale-while-revalidate=60" });
   }

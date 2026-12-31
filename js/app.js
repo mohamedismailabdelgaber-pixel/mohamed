@@ -293,6 +293,7 @@
   /* ---------------- Trending topics (world + Sudan) ---------------- */
 
   const TREND_CACHE_MS = 45 * 1000;
+  const TREND_STORE_KEY = "mohamed_trending_cache_v1";
   let trendCache = { at: 0, data: null };
   let trendLoading = false;
   let trendingTimer = null;
@@ -302,6 +303,47 @@
       RTF = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
     }
   } catch (e) { /* ignore */ }
+
+  function readTrendStore() {
+    try {
+      const raw = localStorage.getItem(TREND_STORE_KEY);
+      if (!raw) return null;
+      const item = JSON.parse(raw);
+      if (!item || !item.data || !Array.isArray(item.data.world) || !Array.isArray(item.data.sudan)) return null;
+      return item;
+    } catch (e) { return null; }
+  }
+
+  function writeTrendStore(data) {
+    try { localStorage.setItem(TREND_STORE_KEY, JSON.stringify({ at: Date.now(), data })); } catch (e) { /* ignore */ }
+  }
+
+  function hydrateTrendCache() {
+    if (trendCache.data) return;
+    const item = readTrendStore();
+    if (!item) return;
+    const at = Number(item.at) || Date.parse(item.data.updatedAt || 0) || 0;
+    trendCache = { at, data: item.data };
+  }
+
+  function marqueeSpeed() {
+    return window.matchMedia && window.matchMedia("(max-width: 640px)").matches ? 32 : 40;
+  }
+
+  function sizeMarqueeTrack(track, groupSelector) {
+    if (!track) return;
+    const group = track.querySelector(groupSelector);
+    if (!group) return;
+    const width = group.getBoundingClientRect().width;
+    if (!width) return;
+    const seconds = Math.min(240, Math.max(60, width / marqueeSpeed()));
+    track.style.setProperty("--marquee-duration", seconds.toFixed(1) + "s");
+  }
+
+  function syncMarqueeSpeeds() {
+    $$(".news-bar-track").forEach((track) => sizeMarqueeTrack(track, ".news-bar-group"));
+    $$(".news-ticker-track").forEach((track) => sizeMarqueeTrack(track, ".ticker-group"));
+  }
 
   function trendIcon(kind) {
     const paths = {
@@ -443,6 +485,8 @@
     track.innerHTML = `<div class="ticker-group">${html}</div><div class="ticker-group" aria-hidden="true">${html}</div>`;
     ticker.hidden = false;
     document.body.classList.add("ticker-visible");
+    sizeMarqueeTrack(track, ".ticker-group");
+    requestAnimationFrame(() => sizeMarqueeTrack(track, ".ticker-group"));
   }
 
   function renderNewsBar(data) {
@@ -465,6 +509,8 @@
     }
     const html = items.map((it) => `<span class="news-bar-item"><span class="news-bar-title">${esc(it.title)}</span><span class="news-bar-source">${esc(it.source || "")}</span></span>`).join("");
     bar.innerHTML = `<div class="news-bar-group">${html}</div><div class="news-bar-group" aria-hidden="true">${html}</div>`;
+    sizeMarqueeTrack(bar, ".news-bar-group");
+    requestAnimationFrame(() => sizeMarqueeTrack(bar, ".news-bar-group"));
   }
 
   function updateTrendStamp(data) {
@@ -505,10 +551,16 @@
   async function loadTrending(force = false, silent = false) {
     if (!$("[data-trending-root]") && !$("#newsTicker")) return;
     if (trendLoading) return;
+    hydrateTrendCache();
     const now = Date.now();
     if (!force && trendCache.data && now - trendCache.at < TREND_CACHE_MS) {
       renderTrending(trendCache.data);
       return;
+    }
+    const hadCache = !!trendCache.data;
+    if (hadCache && !silent) {
+      renderTrending(trendCache.data);
+      silent = true;
     }
     trendLoading = true;
     if (!silent) {
@@ -528,10 +580,12 @@
       if (!data || !Array.isArray(data.world) || !Array.isArray(data.sudan)) throw new Error("bad trending payload");
       const changed = !trendCache.data || trendFingerprint(trendCache.data) !== trendFingerprint(data);
       trendCache = { at: Date.now(), data };
+      writeTrendStore(data);
       if (changed) renderTrending(data);
       else updateTrendStamp(data);
     } catch (e) {
-      if (!silent || !trendCache.data) renderTrendingError();
+      if (trendCache.data) renderTrending(trendCache.data);
+      else renderTrendingError();
     } finally {
       trendLoading = false;
     }
@@ -1425,6 +1479,14 @@ console.log("مرحبًا من " + site);</code></pre>
     });
   }
 
+  let marqueeResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(marqueeResizeTimer);
+    marqueeResizeTimer = setTimeout(syncMarqueeSpeeds, 150);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncMarqueeSpeeds).catch(() => {});
+  }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && trendCache.data && Date.now() - trendCache.at >= TREND_CACHE_MS) loadTrending(false, true);
   });

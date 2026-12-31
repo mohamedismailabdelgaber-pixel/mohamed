@@ -2240,7 +2240,7 @@ html[data-theme="dark"] .trending-panel[data-trending-panel="sudan"] .trending-i
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: tickerScroll 50s linear infinite;
+  animation: tickerScroll var(--marquee-duration, 110s) linear infinite;
 }
 .news-bar:hover .news-bar-track,
 .news-bar:focus-within .news-bar-track { animation-play-state: paused; }
@@ -2372,7 +2372,7 @@ body.menu-open .news-ticker {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: tickerScroll 42s linear infinite;
+  animation: tickerScroll var(--marquee-duration, 120s) linear infinite;
 }
 .news-ticker:hover .news-ticker-track,
 .news-ticker:focus-within .news-ticker-track { animation-play-state: paused; }
@@ -2455,13 +2455,11 @@ body.menu-open .news-ticker {
   .news-bar-source { font-size: 0.6rem; }
   .news-bar-more { font-size: 0.62rem; padding: 3px 6px; }
   .news-bar .trending-refresh { display: none; }
-  .news-bar-track { animation-duration: 38s; }
   .news-ticker { width: calc(100% - 12px); bottom: calc(6px + env(safe-area-inset-bottom)); border-radius: 10px; }
   .news-ticker-inner { min-height: 32px; padding: 3px 5px; gap: 5px; }
   .news-ticker-label { font-size: 0.6rem; padding: 3px 6px; }
   .news-ticker-more { display: none; }
   .ticker-item { font-size: 0.64rem; }
-  .news-ticker-track { animation-duration: 34s; }
   body.ticker-visible { padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
   body.ticker-visible .to-top { bottom: calc(50px + env(safe-area-inset-bottom)); }
 }

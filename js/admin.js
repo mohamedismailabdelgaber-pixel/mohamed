@@ -399,6 +399,7 @@
       body: "",
       status: "published",
       cover: "",
+      cover_caption: "",
     };
 
     openModal({
@@ -440,6 +441,10 @@
               <label for="pfCover">صورة الغلاف (رابط)</label>
               <input id="pfCover" value="${esc(p.cover || "")}" dir="ltr" style="text-align:left" placeholder="/api/media/xxxx أو رابط صورة" />
               <span class="hint">انسخ رابطًا من قسم «الوسائط» والصقه هنا.</span>
+            </div>
+            <div class="field full">
+              <label for="pfCoverCaption">تعليق الصورة (يظهر أسفل الصورة)</label>
+              <input id="pfCoverCaption" value="${esc(p.cover_caption || "")}" maxlength="240" placeholder="مثال: صورة توضيحية — المصدر: ..." />
             </div>
             <div class="field full">
               <label for="pfExcerpt">الوصف المختصر</label>
@@ -489,6 +494,7 @@
         read: parseInt($("#pfRead").value, 10) || 5,
         status: $("#pfStatus").value,
         cover: $("#pfCover").value.trim(),
+        cover_caption: $("#pfCoverCaption").value.trim(),
         featured: $("#pfFeatured").checked,
         excerpt: $("#pfExcerpt").value.trim(),
         tags: $("#pfTags").value.split(",").map((t) => t.trim()).filter(Boolean),

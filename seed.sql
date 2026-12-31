@@ -23,7 +23,7 @@ INSERT INTO categories (slug,name,color,sort) VALUES ('software','برامج ا�
 INSERT INTO categories (slug,name,color,sort) VALUES ('android','تطبيقات أندرويد','#16a34a',9);
 INSERT INTO categories (slug,name,color,sort) VALUES ('iphone','تطبيقات آيفون','#0ea5e9',10);
 INSERT INTO categories (slug,name,color,sort) VALUES ('linux','برامج لينكس','#ea580c',11);
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('best-computer-programs-2026','أفضل برامج الكمبيوتر الأساسية 2026: حزمة متكاملة تبدأ بها من الصفر','software','2026-12-30',7,0,'["برامج", "ويندوز", "ماك", "إنتاجية"]','دليل عملي لأهم البرامج التي يحتاجها أي جهاز كمبيوتر جديد: متصفح، مكتب، أرشفة، ملاحظات، نسخ احتياطي، وحماية كلمات المرور — مع بدائل مجانية.','
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('best-computer-programs-2026','أفضل برامج الكمبيوتر الأساسية 2026: حزمة متكاملة تبدأ بها من الصفر','software','2026-12-30',7,0,'["برامج", "ويندوز", "ماك", "إنتاجية"]','دليل عملي لأهم البرامج التي يحتاجها أي جهاز كمبيوتر جديد: متصفح، مكتب، أرشفة، ملاحظات، نسخ احتياطي، وحماية كلمات المرور — مع بدائل مجانية.','
 <p>الكمبيوتر الجديد لا يصبح منتجًا بمجرد تشغيله؛ الفرق يصنعه البرنامج الصحيح. هذه قائمة مختارة من البرامج الأساسية التي تغطي الاستخدام اليومي: العمل، الدراسة، تنظيم الملفات، النسخ الاحتياطي، والحماية، مع بدائل مجانية ومفتوحة المصدر حيث أمكن.</p>
 <h2>1. المتصفح: بوابتك إلى الإنترنت</h2>
 <p>اختر متصفحًا حديثًا واحتفظ به محدّثًا: <strong>Firefox</strong> (مفتوح المصدر ومرن)، أو <strong>Chrome</strong>، أو <strong>Microsoft Edge</strong>. نصائح مهمة:</p>
@@ -56,8 +56,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
 <p>لا تعتمد على نسخة واحدة. اتبع قاعدة <strong>3-2-1</strong>: ثلاث نسخ من البيانات، على وسيطين مختلفين، وإحداها خارج المكان. استخدم <strong>File History</strong> في ويندوز أو <strong>Time Machine</strong> على ماك، مع نسخة دورية على قرص خارجي.</p>
 <h2>خلاصة وخطة تنصيب</h2>
 <p>ابدأ بالمتصفح ومدير كلمات المرور وحزمة المكتب والنسخ الاحتياطي، ثم أضف الأدوات حسب عملك. حمّل البرامج من المواقع الرسمية أو المتاجر الرسمية فقط، وتجنّب النسخ المكسورة لأنها من أكثر أسباب إصابة الأجهزة بالبرمجيات الخبيثة.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('weekly-news-roundup','أبرز ما يجري هذا الأسبوع: قراءة موجزة','news','2026-12-29',3,0,'["أخبار", "موجز"]','موجز مختصر لأهم التطورات في التقنية والتعليم والصحة خلال الأسبوع الماضي.','
+','published','/api/media/7dccd3b98fc2e132','صورة توضيحية: حاسوب محمول لبدء حزمة البرامج الأساسية — المصدر: Negative Space (CC0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('weekly-news-roundup','أبرز ما يجري هذا الأسبوع: قراءة موجزة','news','2026-12-29',3,0,'["أخبار", "موجز"]','موجز مختصر لأهم التطورات في التقنية والتعليم والصحة خلال الأسبوع الماضي.','
       <p>نقدّم لكم قراءة سريعة لأبرز الأخبار التي تهم القارئ العربي، مع روابط للمصادر الأصلية كلما أمكن.</p>
       <h2>تقنية</h2>
       <p>تسارع الاعتماد على المساعدات الذكية في أماكن العمل، مع تركيز متزايد على خصوصية البيانات وضرورة مراجعة السياسات الداخلية قبل تفعيل أي خدمة سحابية.</p>
@@ -66,8 +66,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <h2>صحة</h2>
       <p>حملات توعية جديدة بأهمية التطعيمات الموسمية ومتابعة ضغط الدم والسكري في العيادات الأولية.</p>
       <p>هذه معاينة لأسلوب الموجز؛ يمكن تحديث الصفحة أسبوعيًا بمحتوى جديد.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('open-source-alternatives','بدائل مجانية ومفتوحة المصدر تغنيك عن البرامج المدفوعة','software','2026-12-29',6,0,'["مفتوح المصدر", "برامج", "بدائل"]','قائمة عملية بأفضل البدائل المجانية والمفتوحة المصدر للبرامج المدفوعة في التصميم والمكتب والمونتاج والنسخ الاحتياطي، مع شرح متى تكون مناسبة.','
+    ','published','/api/media/6f7e348879efa216','صورة توضيحية: صحف مطبوعة لمتابعة أبرز الأخبار — المصدر: Hmbr عبر ويكيميديا كومنز (CC BY 2.5).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('open-source-alternatives','بدائل مجانية ومفتوحة المصدر تغنيك عن البرامج المدفوعة','software','2026-12-29',6,0,'["مفتوح المصدر", "برامج", "بدائل"]','قائمة عملية بأفضل البدائل المجانية والمفتوحة المصدر للبرامج المدفوعة في التصميم والمكتب والمونتاج والنسخ الاحتياطي، مع شرح متى تكون مناسبة.','
 <p>البرنامج مفتوح المصدر يعني أن الشيفرة متاحة للمراجعة والتعديل، وغالبًا ما يعني ذلك مجانيًا. لكن المجانية وحدها ليست كل شيء: المهم هو أن يكون البرنامج مناسبًا لمهامك وأن يكون مصدر تحميله موثوقًا.</p>
 <h2>مكتب ومستندات</h2>
 <ul>
@@ -105,8 +105,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
 </ol>
 <h2>متى لا تكون البدائل كافية؟</h2>
 <p>إن كنت تعمل مع فرق تعتمد على مشاريع Adobe أو Microsoft المعقدة، أو تحتاج دعمًا رسميًا عاجلًا، فقد يكون البرنامج المدفوع ضرورة عمل. القاعدة العملية: جرّب البديل لمشروع حقيقي، وإن لم يحقق الإنتاجية المطلوبة فادفع مقابل الأداة التي تنجز بها.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('learn-programming-from-zero','كيف تبدأ تعلّم البرمجة من الصفر؟ خارطة طريق عملية','tech','2026-12-28',6,1,'["برمجة", "مبتدئين", "مهارات"]','دليل عملي لاختيار أول لغة برمجة، تنظيم وقت الدراسة، وتنفيذ مشاريع صغيرة تثبّت ما تتعلمه.','
+','published','/api/media/2fadc6fabea60dce','صورة توضيحية: سطح مكتب Debian مع برامج مفتوحة المصدر — المصدر: مشروع Debian عبر ويكيميديا كومنز (GPL).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('learn-programming-from-zero','كيف تبدأ تعلّم البرمجة من الصفر؟ خارطة طريق عملية','tech','2026-12-28',6,1,'["برمجة", "مبتدئين", "مهارات"]','دليل عملي لاختيار أول لغة برمجة، تنظيم وقت الدراسة، وتنفيذ مشاريع صغيرة تثبّت ما تتعلمه.','
       <p>تعلّم البرمجة ليس حفظ أوامر، بل مهارة حل مشكلات. الطريق الأقصر هو أن تتعلّم بقدر ما تطبّق، وأن تبني مشاريع صغيرة منذ الأسبوع الأول.</p>
       <h2>1. اختر هدفًا ولغة واحدة</h2>
       <p>لا تبدّل اللغة كل أسبوع. إن كنت تميل إلى تطبيقات الويب فابدأ بـ JavaScript، وإن أحببت الأتمتة والبيانات فـ Python خيار ممتاز. الهدف الأول ليس إتقان اللغة، بل إنهاء مشروع صغير.</p>
@@ -122,8 +122,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <blockquote>المبرمج الجيد ليس من يحفظ الإجابات، بل من يعرف كيف يبحث ويجرّب ويصحّح.</blockquote>
       <h2>4. أين تتعلّم مجانًا؟</h2>
       <p>منصات مثل freeCodeCamp وMDN وGitHub وتوثيق اللغة الرسمي تكفي تمامًا للبداية. الأهم أن ترافق كل درس بمشروع صغير يخرج من جهازك إلى العالم.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('best-android-apps-2026','أفضل تطبيقات أندرويد 2026: إنتاجية وخصوصية وتنظيم','android','2026-12-28',7,0,'["أندرويد", "تطبيقات", "خصوصية"]','تطبيقات أندرويد عملية مختارة بعناية: إدارة كلمات المرور، المراسلة الآمنة، الملاحظات، الخرائط دون إنترنت، والنسخ الاحتياطي، مع نصائح لتوفير البطارية.','
+    ','published','/api/media/f5ac27f73b4eeb18','صورة توضيحية: بيئة تطوير Eclipse لكتابة الشيفرة — المصدر: Amr.eladawy عبر ويكيميديا كومنز (EPL).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('best-android-apps-2026','أفضل تطبيقات أندرويد 2026: إنتاجية وخصوصية وتنظيم','android','2026-12-28',7,0,'["أندرويد", "تطبيقات", "خصوصية"]','تطبيقات أندرويد عملية مختارة بعناية: إدارة كلمات المرور، المراسلة الآمنة، الملاحظات، الخرائط دون إنترنت، والنسخ الاحتياطي، مع نصائح لتوفير البطارية.','
 <p>متجر Google Play مليء بالتطبيقات، لكن الأفضل ليس الأكثر شهرة دائمًا. هذه قائمة تطبيقات عملية تغطي الخصوصية والإنتاجية والتنظيم، مع تنبيهات مهمة حول المصادر والصلاحيات.</p>
 <h2>الخصوصية والأمان</h2>
 <ul>
@@ -157,8 +157,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
   <li>فعّل النسخ الاحتياطي للصور وأهم الملفات على خدمة سحابية موثوقة أو على حاسوبك.</li>
 </ul>
 <p>القاعدة العامة: قلّل عدد التطبيقات، وثبّت من المتاجر الرسمية، وامنح الصلاحيات عند الحاجة فقط.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('reading-habits','لماذا نقرأ أقل مما نريد؟ وكيف نستعيد عادة القراءة','culture','2026-12-27',5,0,'["قراءة", "كتب"]','المشكلة ليست ضعف الرغبة، بل الهواتف وقوائم القراءة الطويلة. خطة بسيطة تعيد للكتاب مكانه في يومك.','
+','published','/api/media/58609188bba88e26','صورة توضيحية: هواتف سامسونج جالاكسي بنظام أندرويد — المصدر: Striker9498 عبر ويكيميديا كومنز (CC0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('reading-habits','لماذا نقرأ أقل مما نريد؟ وكيف نستعيد عادة القراءة','culture','2026-12-27',5,0,'["قراءة", "كتب"]','المشكلة ليست ضعف الرغبة، بل الهواتف وقوائم القراءة الطويلة. خطة بسيطة تعيد للكتاب مكانه في يومك.','
       <p>كثيرون يشترون الكتب ويؤجلون قراءتها. السبب غالبًا أن القراءة تحتاج هدوءًا، والهاتف يأكل لحظات الفراغ كلها.</p>
       <h2>ابدأ بعشر صفحات</h2>
       <p>اجعل الهدف اليومي عشر صفحات فقط، في وقت ثابت مثل ما قبل النوم أو مع الشاي. الهدف الصغير ينتصر على الحماس المؤقت.</p>
@@ -170,8 +170,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       </ul>
       <h2>دفتر اقتباسات</h2>
       <p>سجّل بعد كل جلسة فكرة واحدة أو جملة أعجبتك. هذا يحوّل القراءة من استهلاك إلى حوار، ويجعل الكتاب يبقى معك بعد إغلاقه.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('prayer-and-daily-discipline','أثر الصلاة في تنظيم يومك وبناء الانضباط','islam','2026-12-26',5,1,'["تزكية", "انضباط", "يوم المسلم"]','الصلوات الخمس محطات ثابتة تقسم اليوم وتعيد ضبط الأولويات؛ كيف نجعلها محور جدولنا لا عبئًا عليه؟','
+    ','published','/api/media/102f05d29179724e','صورة توضيحية: رفوف كتب في مكتبة — المصدر: Josh Felise (CC0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('prayer-and-daily-discipline','أثر الصلاة في تنظيم يومك وبناء الانضباط','islam','2026-12-26',5,1,'["تزكية", "انضباط", "يوم المسلم"]','الصلوات الخمس محطات ثابتة تقسم اليوم وتعيد ضبط الأولويات؛ كيف نجعلها محور جدولنا لا عبئًا عليه؟','
       <p>جعل الله الصلاة كتابًا موقوتًا على المؤمنين، فصارت خمس محطات تحرس اليوم من التشتت والغفلة. من أحسن ترتيب يومه حولها وجد فيه بركة واتزانًا.</p>
       <h2>محطات لا مواعيد عابرة</h2>
       <p>حين تخطّط ليومك تبدأ بمواعيد الصلاة ثم توزّع العمل بينها، لا العكس. هذا يمنحك فواصل قصيرة للراحة والوضوء وتجديد النية، فتقلّ الإجهاد الذهني.</p>
@@ -183,8 +183,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       </ul>
       <h2>أثرها على الأخلاق</h2>
       <p>الصلاة الحقّة تنهاك عن الفحشاء والمنكر، فمن وجد نفسه أسرع إلى الغيبة أو الغضب فليتّهم صلاته أولًا وليُصلحها. الاعتياد على الطاعة في الصلاة يهوّن الطاعة خارجها.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('android-security-guide','دليل حماية هاتف أندرويد: خطوات عملية تقلل المخاطر','android','2026-12-26',6,0,'["أندرويد", "أمان", "حماية"]','إعدادات وأدوات تحمي هاتف أندرويد: قفل قوي، تحقق بخطوتين، تحديثات، صلاحيات، DNS خاص، ومكافحة سرقة الجهاز.','
+    ','published','/api/media/d9719a8334e62681','صورة توضيحية: داخل المسجد النبوي — المصدر: King Eliot عبر ويكيميديا كومنز (CC BY-SA 4.0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('android-security-guide','دليل حماية هاتف أندرويد: خطوات عملية تقلل المخاطر','android','2026-12-26',6,0,'["أندرويد", "أمان", "حماية"]','إعدادات وأدوات تحمي هاتف أندرويد: قفل قوي، تحقق بخطوتين، تحديثات، صلاحيات، DNS خاص، ومكافحة سرقة الجهاز.','
 <p>أغلب اختراقات الهواتف لا تحدث بـ«فيروس خارق»، بل بكلمة مرور ضعيفة أو تطبيق مسروق أو رابط تصيّد. هذه الخطوات تغطي الأساسيات التي تحمي هاتفك وبياناتك.</p>
 <h2>1. حدّث النظام والتطبيقات</h2>
 <p>افتح الإعدادات وتأكد من تثبيت تحديثات أندرويد الأمنية الشهرية، وفعّل التحديث التلقائي في متجر Play. الهاتف القديم الذي لم يعد يستلم تحديثات أمان يجب ألا يُستخدم للحسابات البنكيةوالعمل.</p>
@@ -222,8 +222,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
   <li>أبلغ البنك إذا كانت تطبيقات الدفع على الجهاز.</li>
 </ol>
 <p>طبّق هذه الخطوات مرة واحدة، ثم راجعها كل بضعة أشهر؛ الأمان عادة وليس إعدادًا يُضبط مرة واحدة.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('best-iphone-apps-2026','أفضل تطبيقات آيفون 2026: تطبيقات عملية ترفع إنتاجيتك','iphone','2026-12-25',6,0,'["آيفون", "iOS", "تطبيقات"]','دليل مختصر لأفضل التطبيقات على آيفون: تطبيقات النظام التي قد لا تستخدمها، وتطبيقات خارجية للخصوصية والملاحظات والملفات والترجمة.','
+','published','/api/media/bfa5257fe5a3f4df','صورة توضيحية: حماية صور الهاتف وتأمينها — المصدر: ويكيميديا كومنز (CC BY-SA 4.0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('best-iphone-apps-2026','أفضل تطبيقات آيفون 2026: تطبيقات عملية ترفع إنتاجيتك','iphone','2026-12-25',6,0,'["آيفون", "iOS", "تطبيقات"]','دليل مختصر لأفضل التطبيقات على آيفون: تطبيقات النظام التي قد لا تستخدمها، وتطبيقات خارجية للخصوصية والملاحظات والملفات والترجمة.','
 <p>آيفون يأتي بمجموعة تطبيقات نظام قوية، وكثير من المستخدمين يبحثون عن تطبيقات خارجية قبل استكشاف ما بين أيديهم. هذه القائمة تجمع الأفضل في الإنتاجية والخصوصية والتنظيم.</p>
 <h2>تطبيقات النظام التي تستحق الاستخدام</h2>
 <ul>
@@ -259,8 +259,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
   <li>فعّل «تقرير خصوصية التطبيقات» من الإعدادات لمعرفة من يصل إلى الكاميرا والميكروفون والموقع.</li>
 </ol>
 <p>أفضل حزمة غالبًا هي: مدير كلمات مرور + مراسلة مشفرة + تطبيق ملاحظات + نسخ احتياطي منظم. الباقي يعتمد على مجالك.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('healthy-sleep-routine','نوم أفضل في سبع خطوات بسيطة','health','2026-12-24',5,0,'["نوم", "عادات صحية"]','اضطراب النوم يسبّب معظم حالات الإرهاق وضعف التركيز؛ إليك روتينًا عمليًا لاستعادة نوم هادئ.','
+','published','/api/media/7dd6ae73bc562dee','صورة توضيحية: استخدام تطبيقات الهاتف على آيفون — المصدر: Adrianna Calvo (CC0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('healthy-sleep-routine','نوم أفضل في سبع خطوات بسيطة','health','2026-12-24',5,0,'["نوم", "عادات صحية"]','اضطراب النوم يسبّب معظم حالات الإرهاق وضعف التركيز؛ إليك روتينًا عمليًا لاستعادة نوم هادئ.','
       <p>النوم ليس وقتًا مهدورًا، بل مرحلة يرمّم فيها الجسم نفسه ويثبّت الذاكرة. اضطرابه يظهر سريعًا في المزاج والتركيز والمناعة.</p>
       <h2>روتين المساء</h2>
       <ul>
@@ -273,8 +273,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <p>تعرّض للضوء الطبيعي أول 30 دقيقة بعد الاستيقاظ، واشرب ماءً، وحرّك جسمك دقائق قليلة. هذا يضبط ساعتك الحيوية ويسهّل نومك في الليل.</p>
       <h2>متى تستشير طبيبًا؟</h2>
       <p>إن استمر الأرق أو الشخير الشديد أو النعاس النهاري أكثر من ثلاثة أسابيع رغم الالتزام بالروتين، فراجع طبيبًا مختصًا.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('iphone-organization-guide','دليل تنظيم آيفون للمبتدئين: النسخ الاحتياطي والمساحة والخصوصية','iphone','2026-12-24',6,0,'["آيفون", "تنظيم", "نسخ احتياطي", "خصوصية"]','خطوات عملية لتنظيم آيفون: حماية Apple ID، النسخ الاحتياطي الصحيح، إدارة المساحة، أنماط التركيز، وأهم إعدادات الخصوصية.','
+    ','published','/api/media/41977dafde98c52b','صورة توضيحية: غرفة نوم هادئة لنوم أفضل — المصدر: A.Savin عبر ويكيميديا كومنز (FAL).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('iphone-organization-guide','دليل تنظيم آيفون للمبتدئين: النسخ الاحتياطي والمساحة والخصوصية','iphone','2026-12-24',6,0,'["آيفون", "تنظيم", "نسخ احتياطي", "خصوصية"]','خطوات عملية لتنظيم آيفون: حماية Apple ID، النسخ الاحتياطي الصحيح، إدارة المساحة، أنماط التركيز، وأهم إعدادات الخصوصية.','
 <p>الهاتف المنظم يوفّر وقتك ويحمي بياناتك. هذه الخطوات مرتبة من الأهم إلى الأقل، وتصلح للمستخدم الجديد أو من يريد إعادة ترتيب جهازه.</p>
 <h2>1. احمِ Apple ID أولًا</h2>
 <ul>
@@ -314,8 +314,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
   <li>اختصار لمشاركة الموقع مع فرد من العائلة عند الوصول.</li>
 </ul>
 <p>ابدأ بالبندين الأول والثاني اليوم، ثم خصص 15 دقيقة أسبوعيًا لمراجعة المساحة والصور والتطبيقات.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('best-linux-apps-2026','أفضل برامج لينكس 2026: 12 تطبيقًا يغنيك عن البدائل المدفوعة','linux','2026-12-23',7,0,'["لينكس", "برامج", "مفتوح المصدر"]','جولة عملية في أفضل برامج لينكس للإنتاجية والوسائط والبرمجة والنسخ الاحتياطي، مع طريقة التثبيت عبر مستودعات التوزيعات وFlatpak.','
+','published','/api/media/37ddc3209f6ead11','صورة توضيحية: إعدادات آيفون iOS — المصدر: 茅野ふたば عبر ويكيميديا كومنز (ملكية عامة).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('best-linux-apps-2026','أفضل برامج لينكس 2026: 12 تطبيقًا يغنيك عن البدائل المدفوعة','linux','2026-12-23',7,0,'["لينكس", "برامج", "مفتوح المصدر"]','جولة عملية في أفضل برامج لينكس للإنتاجية والوسائط والبرمجة والنسخ الاحتياطي، مع طريقة التثبيت عبر مستودعات التوزيعات وFlatpak.','
 <p>لينكس ليس نظامًا واحدًا بل عائلة توزيعات، ومعظم البرامج التالية متاحة في مستودعات Ubuntu وFedora وLinux Mint ومتجر Flatpak، لذلك ستعمل على أغلب الأجهزة الحديثة.</p>
 <h2>المكتب والإنتاجية</h2>
 <ol>
@@ -350,8 +350,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
 <p>على Ubuntu وDebian وLinux Mint استخدم <code>sudo apt install</code>، وعلى Fedora استخدم <code>sudo dnf install</code>، ولبعض البرامج الحديثة استخدم Flatpak عبر <code>flatpak install flathub</code>. تجنّب الأوامر العشوائية من المنتديات القديمة، خاصة تلك التي تضيف مستودعات خارجية غير موثوقة.</p>
 <h2>نصيحة أمان</h2>
 <p>فعّل تحديثات النظام الأمنية، ولا تشغّل أوامر من صفحات مجهولة تطلب <code>curl ... | bash</code>، ونزّل البرامج من مستودعات التوزيعة الرسمية أو مواقع المشاريع. نسخة Timeshift قبل أي ترقية كبيرة قد تنقذ يومك.</p>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('protect-your-accounts','حماية حساباتك على الإنترنت: خطوات بسيطة تمنع معظم الاختراقات','tech','2026-12-22',5,0,'["أمن", "كلمات مرور", "خصوصية"]','التحقق بخطوتين، مدير كلمات مرور، وتنبيهات تسجيل الدخول: ثلاث خطوات تقلّل خطر الاختراق بشكل كبير.','
+','published','/api/media/ef17ff7a36e7dd63','صورة توضيحية: سطح مكتب أوبونتو — المصدر: Canonical عبر ويكيميديا كومنز (GPL).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('protect-your-accounts','حماية حساباتك على الإنترنت: خطوات بسيطة تمنع معظم الاختراقات','tech','2026-12-22',5,0,'["أمن", "كلمات مرور", "خصوصية"]','التحقق بخطوتين، مدير كلمات مرور، وتنبيهات تسجيل الدخول: ثلاث خطوات تقلّل خطر الاختراق بشكل كبير.','
       <p>معظم الاختراقات لا تحدث بثغرات خارقة، بل بكلمة مرور مسرّبة أو رابط تصيّد. لذلك فإن أبسط الإجراءات تعطي أكبر حماية.</p>
       <h2>أولًا: التحقق بخطوتين</h2>
       <p>فعّله على البريد الإلكتروني وحسابات التواصل والبنوك. التطبيقات مثل Google Authenticator أو مفتاح أمان مادي أفضل من الرسائل النصية. البريد الإلكتروني هو المفتاح الرئيسي لكل حساباتك، فابدأ به.</p>
@@ -364,8 +364,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
         <li>احذر الروابط في الرسائل حتى من أصدقائك؛ افحص العنوان قبل إدخال أي بيانات.</li>
       </ul>
       <p>راجع حساباتك المهمة كل بضعة أشهر، وألغِ التطبيقات التي لم تعد تستخدمها. الأمان عادة صغيرة تتكرر، لا إجراء واحد كبير.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('linux-install-programs-guide','كيف تثبّت البرامج في لينكس؟ شرح apt و Flatpak و Snap و AppImage','linux','2026-12-22',6,0,'["لينكس", "apt", "flatpak", "شروحات"]','شرح مبسّط لطرق تثبيت البرامج في لينكس: مدير الحزم في توزيعتك، Flatpak وFlathub، Snap، وملفات AppImage وdeb، مع أوامر جاهزة.','
+    ','published','/api/media/444bda929f67f26b','صورة توضيحية: تطبيق Bitwarden لإدارة كلمات المرور — المصدر: VulcanSphere عبر ويكيميديا كومنز (GPLv3).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('linux-install-programs-guide','كيف تثبّت البرامج في لينكس؟ شرح apt و Flatpak و Snap و AppImage','linux','2026-12-22',6,0,'["لينكس", "apt", "flatpak", "شروحات"]','شرح مبسّط لطرق تثبيت البرامج في لينكس: مدير الحزم في توزيعتك، Flatpak وFlathub، Snap، وملفات AppImage وdeb، مع أوامر جاهزة.','
 <p>في لينكس لا تبحث عن ملف «Setup.exe»، بل تثبّت البرامج عبر مدير حزم ي Downloads من مستودعات موثوقة ويحدّثها مع النظام. فهم الطرق الأربع الرئيسية يسهّل عليك الاستخدام اليومي.</p>
 <h2>1. مدير حزم التوزيعة: apt وdnf وpacman</h2>
 <p>هذه هي الطريقة الأساسية والأكثر أمانًا لأن الحزم تأتي من مستودعات التوزيعة وتُفحص أمنيًا. على Ubuntu وDebian وLinux Mint:</p>
@@ -416,8 +416,8 @@ sudo snap refresh</code></pre>
   <li>احتفظ بقائمة الحزم في ملف نصي لتثبيتها بسرعة عند إعادة التنصيب: <code>apt list --installed</code> أو <code>flatpak list</code>.</li>
   <li>خذ نسخة Timeshift قبل تغييرات كبيرة.</li>
 </ol>
-','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('study-methods-that-work','أفضل طرق المذاكرة التي أثبتتها الأبحاث','education','2026-12-20',6,0,'["مذاكرة", "امتحانات", "تعليم"]','الاسترجاع النشط والتوزيع على الأيام والاختبار الذاتي: طرق بسيطة تتفوق على إعادة القراءة ساعات طويلة.','
+','published','/api/media/167775b6ec45c68c','صورة توضيحية: طرفية GNOME لتنفيذ أوامر التثبيت — المصدر: مشروع GNOME عبر ويكيميديا كومنز (GPL).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('study-methods-that-work','أفضل طرق المذاكرة التي أثبتتها الأبحاث','education','2026-12-20',6,0,'["مذاكرة", "امتحانات", "تعليم"]','الاسترجاع النشط والتوزيع على الأيام والاختبار الذاتي: طرق بسيطة تتفوق على إعادة القراءة ساعات طويلة.','
       <p>إعادة قراءة الملخصات تمنح شعورًا زائفًا بالمعرفة. الأبحاث التربوية تشير إلى أن الجهد المستدعى عند التذكّر هو ما يثبّت المعلومة.</p>
       <h2>الاسترجاع النشط</h2>
       <p>بعد كل مقطع، أغلق الكتاب واكتب ما تذكره من الذاكرة. ثم قارن ما كتبته بالأصل. هذا الاختبار الصغير يتفوق على إعادة القراءة بفارق كبير.</p>
@@ -430,8 +430,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <h2>شرح المفهوم للغير</h2>
       <p>اشرح الدرس بصوت مسموع أو بتسجيل صوتي لمدة دقيقتين، بأسلوب يفهمه طالب أصغر منك. حين تتعثّر في الشرح تعرف أن المفهوم لم يترسّخ بعد.</p>
       <blockquote>الاختبار الذاتي ليس قياسًا للتعلم فحسب؛ إنه التعلم نفسه.</blockquote>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('quran-daily-wird','كيف تبني وردًا يوميًا مع القرآن لا ينقطع؟','islam','2026-12-18',4,0,'["قرآن", "عادة", "تدبر"]','خطة واقعية لبناء علاقة يومية مع القرآن: كمية قليلة ثابتة، وقت محدد، ودفتر تدبر بسيط.','
+    ','published','/api/media/5fd0fbdcd93ff912','صورة توضيحية: طلاب في حرم جامعي — المصدر: Mettevanderheide عبر ويكيميديا كومنز (CC BY-SA 4.0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('quran-daily-wird','كيف تبني وردًا يوميًا مع القرآن لا ينقطع؟','islam','2026-12-18',4,0,'["قرآن", "عادة", "تدبر"]','خطة واقعية لبناء علاقة يومية مع القرآن: كمية قليلة ثابتة، وقت محدد، ودفتر تدبر بسيط.','
       <p>المشكلة ليست في قلة الوقت، بل في انتظار الوقت المثالي. الورد الذي لا ينقطع هو القليل الدائم، لا الكثير المتقطع.</p>
       <h2>ابدأ بالقليل الثابت</h2>
       <p>صفحة واحدة يوميًا بعد صلاة الفجر أو قبل النوم تكفي في البداية. الأهم أن يكون الوقت والمكان ثابتين حتى يرتبط الذهن بهما.</p>
@@ -443,8 +443,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       </ul>
       <h2>عند الانقطاع</h2>
       <p>لا تترك الورد كله إن فاتك يوم؛ ارجع من الغد بأقل قدر ممكن. الاستمرار بعد الانقطاع أهم من المحافظة على الكمية.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('exercise-at-home','التمرين في المنزل: خطة ثلاثين دقيقة بدون معدات','sports','2026-12-16',5,0,'["لياقة", "تمارين منزلية"]','خطة متوازنة تجمع بين القوة والقلب والإطالة، تناسب المبتدئين وتحتاج مساحة صغيرة فقط.','
+    ','published','/api/media/8e9fa61722148224','صورة توضيحية: مخطوطة قرآنية — المصدر: ويكيميديا كومنز (ملكية عامة).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('exercise-at-home','التمرين في المنزل: خطة ثلاثين دقيقة بدون معدات','sports','2026-12-16',5,0,'["لياقة", "تمارين منزلية"]','خطة متوازنة تجمع بين القوة والقلب والإطالة، تناسب المبتدئين وتحتاج مساحة صغيرة فقط.','
       <p>لا تحتاج ناديًا لتتحرك. خطة بسيطة تلتزم بها ثلاث مرات أسبوعيًا تكفي لتسريع نبضك وتقوية عضلاتك الأساسية.</p>
       <h2>الخطة (30 دقيقة)</h2>
       <ul>
@@ -457,8 +457,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <p>ابدأ بالتدريج ولا تصل إلى إرهاق كامل في البداية، واشرب الماء، وتوقف فورًا عند ألم حاد أو دوخة. من لديه مرض مزمن أو مشكلة قلبية يستشر طبيبه قبل البدء.</p>
       <h2>كيف تستمر؟</h2>
       <p>اربط التمرين بموعد ثابت، وسجّل ما أنجزته في دفتر أو تطبيق. بعد أربعة أسابيع ستلاحظ فرقًا في الطاقة والنوم وجودة المزاج.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('smartphone-tips','عشر حِيَل مفيدة لهاتفك الذكي قد لا تعرفها','tech','2026-12-15',4,0,'["هواتف", "نصائح", "أندرويد"]','من توفير البطارية إلى تنظيم الشاشة الرئيسية، أفكار عملية تجعل استخدامك للهاتف أسرع وأكثر راحة.','
+    ','published','/api/media/64231e1109a18d98','صورة توضيحية: تمرين البلانك — المصدر: Donnie Brzuska عبر ويكيميديا كومنز (ملكية عامة).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('smartphone-tips','عشر حِيَل مفيدة لهاتفك الذكي قد لا تعرفها','tech','2026-12-15',4,0,'["هواتف", "نصائح", "أندرويد"]','من توفير البطارية إلى تنظيم الشاشة الرئيسية، أفكار عملية تجعل استخدامك للهاتف أسرع وأكثر راحة.','
       <p>الهواتف الذكية تحمل ميزات كثيرة مدفونة في الإعدادات. هذه مجموعة حيل عملية تناسب معظم الأجهزة.</p>
       <ul>
         <li><strong>توفير البطارية:</strong> خفّض معدل تحديث الشاشة وامنع التطبيقات من العمل في الخلفية.</li>
@@ -471,8 +471,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <p>ضع التطبيقات الأكثر استخدامًا في الصفحة الأولى، والباقي في مجلدات مسمّاة. خفّض عدد الأدوات (Widgets) لأنها تستهلك البطارية وتشوّش التركيز.</p>
       <h2>قبل بيع الهاتف أو إعارته</h2>
       <p>خذ نسخة احتياطية كاملة، ثم أعد ضبط المصنع مع إزالة الحسابات المرتبطة. هذا يحمي بياناتك ويمنع قفل الجهاز على المشتري الجديد.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('arabic-poetry-and-everyday-life','الشعر العربي في الحياة اليومية: من الحكمة إلى التعبير','culture','2026-12-14',4,0,'["شعر", "تراث", "لغة"]','كيف دخل الشعر العربي في المثل والتعبير اليومي، ولماذا ما زال قادرًا على وصف ما نعيشه.','
+    ','published','/api/media/b03270dd61cd1931','صورة توضيحية: هاتف أندرويد — المصدر: Sage Ross عبر ويكيميديا كومنز (CC BY-SA 4.0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('arabic-poetry-and-everyday-life','الشعر العربي في الحياة اليومية: من الحكمة إلى التعبير','culture','2026-12-14',4,0,'["شعر", "تراث", "لغة"]','كيف دخل الشعر العربي في المثل والتعبير اليومي، ولماذا ما زال قادرًا على وصف ما نعيشه.','
       <p>لم يكن الشعر يومًا ترفًا لغويًا، بل ذاكرة أمة ولسان تعبيرها. كثير من الأمثال التي تقال اليوم أصلها أبيات شعرية صارت حكمة متداولة.</p>
       <h2>الشعر ذاكرة لغوية</h2>
       <p>يحفظ الشعر للأمة مفرداتها وتراكيبها، ومن أراد أن تتقوى لغته فليقرأ الشعر بصوت مسموع. الإيقاع يعين على الحفظ ويمنح المعنى طبقة أخرى من التأثير.</p>
@@ -484,8 +484,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
         <li>ابحث عن معاني الكلمات الغريبة.</li>
         <li>جرّب أن تكتب بيتًا واحدًا يعبّر عن يومك؛ الوزن يأتي بالتمرين.</li>
       </ul>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('drink-water-right','شرب الماء: كم تحتاج فعلًا وكيف تجعله عادة؟','health','2026-12-12',4,0,'["ماء", "تغذية", "عادات"]','لا حاجة لحساب معقد؛ علامات بسيطة تدل على حاجتك للماء، وحيل عملية تساعدك على الشرب بانتظام.','
+    ','published','/api/media/693f03cd523a9d54','صورة توضيحية: المأمون يستمع إلى شاعر — المصدر: ويكيميديا كومنز (ملكية عامة).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('drink-water-right','شرب الماء: كم تحتاج فعلًا وكيف تجعله عادة؟','health','2026-12-12',4,0,'["ماء", "تغذية", "عادات"]','لا حاجة لحساب معقد؛ علامات بسيطة تدل على حاجتك للماء، وحيل عملية تساعدك على الشرب بانتظام.','
       <p>الماء ضروري لكل وظائف الجسم، من تنظيم الحرارة إلى التركيز. لكن الأرقام الصارمة ليست ضرورة، فالحاجة تختلف بالوزن والنشاط والطقس.</p>
       <h2>كيف تعرف أنك تحتاج المزيد؟</h2>
       <p>لون البول الداكن، جفاف الفم، الصداع الخفيف، والشعور بالتعب دون سبب كلها إشارات. أما البول الفاتح فهو علامة ترطيب جيد.</p>
@@ -497,8 +497,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
         <li>أضف شرائح ليمون أو نعناع إن كان الطعم عائقًا.</li>
       </ul>
       <p>في الحر والنشاط البدني زد الكمية، وفي حالات أمراض الكلى أو القلب استشر طبيبك قبل تغيير كبير.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('home-organizing','تنظيم المنزل في يوم واحد: قاعدة الخمسة','misc','2026-12-11',4,0,'["تنظيم", "منزل"]','طريقة عملية لترتيب بيتك دون جهد كبير: ابدأ بمساحة صغيرة، تخلّص مما لا تحتاجه، وخصّص مكانًا لكل شيء.','
+    ','published','/api/media/a1f2166b7419eacc','صورة توضيحية: زجاجة مياه — المصدر: Alabama Extension عبر ويكيميديا كومنز (CC0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('home-organizing','تنظيم المنزل في يوم واحد: قاعدة الخمسة','misc','2026-12-11',4,0,'["تنظيم", "منزل"]','طريقة عملية لترتيب بيتك دون جهد كبير: ابدأ بمساحة صغيرة، تخلّص مما لا تحتاجه، وخصّص مكانًا لكل شيء.','
       <p>الفوضى في المنزل تستهلك طاقتك الذهنية. لكن التنظيم ليس مشروعًا ضخمًا، بل سلسلة قرارات صغيرة تبدأ من مكان واحد.</p>
       <h2>قاعدة الخمسة</h2>
       <p>اختر خمسة أشياء من كل غرفة: شيء ترميه، شيء تتبرع به، شيء تعيده لمكانه، شيء تغسله، وشيء تنقله لغرفة أخرى. كرّر الدورة عشر دقائق يوميًا.</p>
@@ -510,8 +510,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       </ul>
       <h2>قاعدة «مكان واحد»</h2>
       <p>لكل شيء مكان واحد، وكل شيء يعود إليه بعد الاستخدام. هذا القرار البسيط، لو التزمت به، يوفّر عليك ساعات ترتيب كل شهر.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('time-management-students','إدارة الوقت للطلاب: جدول يومي واقعي','education','2026-12-10',5,0,'["وقت", "تنظيم", "طلاب"]','كيف تقسّم يومك بين الدراسة والراحة والهوايات دون شعور بالذنب؟ نموذج جدول مرن خطوة بخطوة.','
+    ','published','/api/media/a600146b4259f8cb','صورة توضيحية: ترتيب مساحة المعيشة في المنزل — المصدر: Mruk20 عبر ويكيميديا كومنز (CC BY-SA 3.0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('time-management-students','إدارة الوقت للطلاب: جدول يومي واقعي','education','2026-12-10',5,0,'["وقت", "تنظيم", "طلاب"]','كيف تقسّم يومك بين الدراسة والراحة والهوايات دون شعور بالذنب؟ نموذج جدول مرن خطوة بخطوة.','
       <p>أكبر خطأ في تنظيم الوقت هو بناء جدول مثالي لا يمكن الالتزام به. الجدول الجيد يبدأ من يومك الحقيقي، لا من يوم شخص آخر.</p>
       <h2>ابدأ بتصنيف المهام</h2>
       <ul>
@@ -524,8 +524,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <p>خصّص كتلتين أو ثلاثًا من 45 دقيقة لمهام مهمة، بينها راحة قصيرة. ابدأ بأصعب مهمة في أول كتلة حين يكون تركيزك أعلى، وابقِ الهاتف بعيدًا خارج مجال النظر.</p>
       <h2>راجع أسبوعيًا</h2>
       <p>في نهاية الأسبوع اسأل: ما الذي أنجزته فعلًا؟ وما الذي أخذ وقتًا أكثر من المتوقع؟ عدّل الجدول بناء على الواقع لا على الأمنيات.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('ai-tools-for-productivity','أدوات الذكاء الاصطناعي التي تستحق وقتك فعلًا','tech','2026-12-08',5,0,'["ذكاء اصطناعي", "إنتاجية"]','لا تحتاج عشرات التطبيقات؛ تحتاج أدوات قليلة تستخدمها يوميًا في الكتابة والتلخيص والبرمجة.','
+    ','published','/api/media/1e5729c708ab6589','صورة توضيحية: مؤقّت تقنية بومودورو — المصدر: Erato عبر ويكيميديا كومنز (CC BY-SA 3.0).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('ai-tools-for-productivity','أدوات الذكاء الاصطناعي التي تستحق وقتك فعلًا','tech','2026-12-08',5,0,'["ذكاء اصطناعي", "إنتاجية"]','لا تحتاج عشرات التطبيقات؛ تحتاج أدوات قليلة تستخدمها يوميًا في الكتابة والتلخيص والبرمجة.','
       <p>زخم أدوات الذكاء الاصطناعي كبير، لكن الفارق الحقيقي يصنعه استخدام بسيط ومنتظم. إليك الفئات الأكثر نفعًا.</p>
       <h2>الكتابة والتحرير</h2>
       <p>استخدم المساعد لصياغة مسودة أولى أو تلخيص نص طويل، ثم أعد التحرير بأسلوبك. النص النهائي يجب أن يبقى صوتك أنت.</p>
@@ -535,8 +535,8 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <p>المساعدات البرمجية ممتازة في شرح الأخطاء وتوليد اختبارات أولية، لكن راجع كل سطر قبل دمجه. لا تضع مفاتيح سرية أبدًا في محادثة أو كود مشترك.</p>
       <blockquote>الأداة تضاعف إنتاجية من يعرف ماذا يريد، ولا تعوّض غياب الهدف.</blockquote>
       <p>اختر أداة واحدة لكل مهمة والتزم بها أسبوعين قبل تجربة غيرها.</p>
-    ','published','',datetime('now'),datetime('now'));
-INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,created_at,updated_at) VALUES ('digital-privacy-profile','خصوصيتك الرقمية: كيف تنظّم حساباتك في نصف ساعة','tech','2026-12-05',4,0,'["خصوصية", "حسابات", "إعدادات"]','خطوات سريعة لمراجعة إعدادات الخصوصية في حساباتك، وإلغاء الصلاحيات القديمة، وتقليل ما تشاركه دون قصد.','
+    ','published','/api/media/392da889df3cfeda','صورة توضيحية: روبوت Kismet — المصدر: Rama عبر ويكيميديا كومنز (CC BY-SA 3.0 FR).',datetime('now'),datetime('now'));
+INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,cover,cover_caption,created_at,updated_at) VALUES ('digital-privacy-profile','خصوصيتك الرقمية: كيف تنظّم حساباتك في نصف ساعة','tech','2026-12-05',4,0,'["خصوصية", "حسابات", "إعدادات"]','خطوات سريعة لمراجعة إعدادات الخصوصية في حساباتك، وإلغاء الصلاحيات القديمة، وتقليل ما تشاركه دون قصد.','
       <p>كثير من البيانات التي تشاركها ليست ضرورية للتطبيقات التي تستخدمها. مراجعة سريعة تحسّن خصوصيتك بشكل ملموس.</p>
       <h2>خمس خطوات</h2>
       <ul>
@@ -549,4 +549,4 @@ INSERT INTO posts (slug,title,cat,date,read,featured,tags,excerpt,body,status,co
       <h2>بريد منفصل للتسجيلات</h2>
       <p>خصّص بريدًا ثانويًا للتسجيلات والعروض، وأبقِ بريدك الأساسي للأمور المهمة. هذا يقلّل الرسائل المزعجة ويحمي تدفقك المعرفي.</p>
       <p>أعد هذه المراجعة كل ستة أشهر؛ إعدادات الخصوصية تتغير بمرور الوقت.</p>
-    ','published','',datetime('now'),datetime('now'));
+    ','published','/api/media/aa7c93498409207f','صورة توضيحية: الخصوصية الرقمية وحماية البيانات — المصدر: elconomeno عبر ويكيميديا كومنز (CC0).',datetime('now'),datetime('now'));

@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS posts (
   tags TEXT NOT NULL DEFAULT '[]',
   excerpt TEXT NOT NULL DEFAULT '',
   body TEXT NOT NULL DEFAULT '',
+  cover_caption TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

@@ -456,7 +456,8 @@ function cleanPost(input, existing) {
   if (typeof tags === "string") tags = tags.split(",").map((t) => t.trim()).filter(Boolean);
   if (!Array.isArray(tags)) tags = [];
   tags = tags.slice(0, 20).map((t) => cleanText(t, 40)).filter(Boolean);
-  return { slug, title, cat, date, read, featured, tags, excerpt, body, status, cover };
+  const coverCaption = cleanText(input.cover_caption ?? p.cover_caption ?? "", 240);
+  return { slug, title, cat, date, read, featured, tags, excerpt, body, status, cover, cover_caption: coverCaption };
 }
 
 function cleanPage(input, existing) {
@@ -503,6 +504,7 @@ function rowToPost(row) {
     body: sanitizeHtml(row.body || ""),
     status: row.status || "published",
     cover: row.cover || "",
+    cover_caption: row.cover_caption || "",
   };
 }
 
@@ -537,8 +539,8 @@ async function getCategories(env) {
 
 async function getPosts(env, includeAll = false) {
   const sql = includeAll
-    ? "SELECT slug, title, cat, date, read, featured, tags, excerpt, body, status, cover FROM posts ORDER BY date DESC"
-    : "SELECT slug, title, cat, date, read, featured, tags, excerpt, body, status, cover FROM posts WHERE status = 'published' ORDER BY date DESC";
+    ? "SELECT slug, title, cat, date, read, featured, tags, excerpt, body, status, cover, cover_caption FROM posts ORDER BY date DESC"
+    : "SELECT slug, title, cat, date, read, featured, tags, excerpt, body, status, cover, cover_caption FROM posts WHERE status = 'published' ORDER BY date DESC";
   const { results } = await env.DB.prepare(sql).all();
   return (results || []).map(rowToPost);
 }
@@ -783,11 +785,11 @@ async function handleApi(request, env) {
     if (exists) throw new HttpError(409, "يوجد مقال بهذا الرابط بالفعل");
     const now = new Date().toISOString();
     await env.DB.prepare(
-      `INSERT INTO posts (slug, title, cat, date, read, featured, tags, excerpt, body, created_at, updated_at, status, cover)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO posts (slug, title, cat, date, read, featured, tags, excerpt, body, created_at, updated_at, status, cover, cover_caption)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
       input.slug, input.title, input.cat, input.date, input.read, input.featured,
-      JSON.stringify(input.tags), input.excerpt, input.body, now, now, input.status, input.cover
+      JSON.stringify(input.tags), input.excerpt, input.body, now, now, input.status, input.cover, input.cover_caption
     ).run();
     return json({ post: input }, 201);
   }
@@ -814,10 +816,10 @@ async function handleApi(request, env) {
       }
       const now = new Date().toISOString();
       await env.DB.prepare(
-        `UPDATE posts SET slug = ?, title = ?, cat = ?, date = ?, read = ?, featured = ?, tags = ?, excerpt = ?, body = ?, status = ?, cover = ?, updated_at = ? WHERE slug = ?`
+        `UPDATE posts SET slug = ?, title = ?, cat = ?, date = ?, read = ?, featured = ?, tags = ?, excerpt = ?, body = ?, status = ?, cover = ?, cover_caption = ?, updated_at = ? WHERE slug = ?`
       ).bind(
         newSlug, input.title, input.cat, input.date, input.read, input.featured,
-        JSON.stringify(input.tags), input.excerpt, input.body, input.status, input.cover, now, slug
+        JSON.stringify(input.tags), input.excerpt, input.body, input.status, input.cover, input.cover_caption, now, slug
       ).run();
       return json({ post: input });
     }

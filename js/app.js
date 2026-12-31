@@ -258,31 +258,24 @@
     const shareText = encodeURIComponent(p.title);
 
     return `
-      <section class="page-head">
-        <div class="wrap">
-          <div class="breadcrumb">
-            <a href="#/">الرئيسية</a>
-            <span class="sep">/</span>
-            <a href="#/category/${c.slug}">${esc(c.name)}</a>
-            <span class="sep">/</span>
-            <span>${esc(p.title)}</span>
-          </div>
-          <h1>${esc(p.title)}</h1>
-          <p>${esc(p.excerpt)}</p>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top:0">
-        <div class="wrap post-layout">
-          <div>
-            <article class="post-article">
-              <div class="post-meta">
-                <a class="post-cat" style="background:${c.color};color:#fff" href="#/category/${c.slug}">${esc(c.name)}</a>
-                <span>${fmtDate(p.date)}</span>
-                <span>· ${p.read} دقائق قراءة</span>
-              </div>
-              <div class="post-hero" style="background:${gradientFor(p.cat)}">
-                ${p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" class="post-cover" />` : `<img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" />`}
+      <section class="section article-section">
+        <div class="wrap article-wrap">
+            <article class="post-article article-paper">
+              <a class="article-kicker" href="#/category/${c.slug}" style="color:${c.color}">${esc(c.name)}</a>
+              <h1 class="article-title">${esc(p.title)}</h1>
+              <p class="article-lead">${esc(p.excerpt)}</p>
+              <figure class="article-figure">
+                ${p.cover
+                  ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" class="post-cover" />`
+                  : `<div class="article-figure-fallback" style="background:${gradientFor(p.cat)}"><img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" /></div>`}
+                <figcaption class="article-caption">${esc(p.cover_caption || `صورة توضيحية — ${c.name}`)}</figcaption>
+              </figure>
+              <div class="article-byline">
+                <span>بقلم <strong>${esc(SITE.brand || SITE.name)}</strong></span>
+                <span class="dot">•</span>
+                <time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>
+                <span class="dot">•</span>
+                <span>${p.read} دقائق قراءة</span>
               </div>
               <div class="post-content">${p.body}</div>
 
@@ -334,8 +327,6 @@
               </div>
               <div class="posts-grid">${rel.map(postCard).join("")}</div>
             </div>` : ""}
-          </div>
-          ${sidebar(topByRead(), p.slug)}
         </div>
       </section>`;
   }

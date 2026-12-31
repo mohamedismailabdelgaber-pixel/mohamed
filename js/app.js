@@ -294,22 +294,18 @@
 
   function trendingSectionHome() {
     return `
-      <section class="section" data-style="padding-top:0">
-        <div class="wrap">
-          <div class="section-head">
-            <div>
-              <h2>آخر الأخبار</h2>
-              <p>أخبار عالمية ومحلية في السودان من مصادر موثوقة — تُحدَّث تلقائيًا</p>
+      <section class="section news-strip-section" data-style="padding-top:0">
+        <div class="wrap" data-trending-root>
+          <div class="news-bar" role="region" aria-label="شريط آخر الأخبار">
+            <span class="news-bar-label"><i aria-hidden="true"></i> آخر الأخبار</span>
+            <div class="news-bar-viewport">
+              <div class="news-bar-track" data-trending-bar><span class="news-bar-empty">جارٍ جلب آخر الأخبار...</span></div>
             </div>
-            <a class="section-more" href="#/trending">كل الأخبار ←</a>
-          </div>
-          <div class="trending-grid" data-trending-root data-trending-compact="1">
-            ${trendPanel("world", "عالميًا", "أحدث الأخبار الدولية من مصادر موثوقة", "globe")}
-            ${trendPanel("sudan", "في السودان", "آخر أخبار السودان من مصادر محلية ودولية", "pin")}
-          </div>
-          <div class="trending-foot">
-            <span class="trending-updated" data-trending-updated>جارٍ التحديث...</span>
+            <a class="news-bar-more" href="#/trending">الكل ←</a>
             ${trendRefreshButton()}
+          </div>
+          <div class="news-bar-meta">
+            <span class="trending-updated" data-trending-updated>جارٍ التحديث...</span>
           </div>
         </div>
       </section>`;
@@ -408,6 +404,28 @@
     document.body.classList.add("ticker-visible");
   }
 
+  function renderNewsBar(data) {
+    const bar = $("[data-trending-bar]");
+    if (!bar) return;
+    const seen = new Set();
+    const items = [...(data.world || []), ...(data.sudan || [])]
+      .filter((it) => it && it.title)
+      .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
+      .filter((it) => {
+        const key = it.title.replace(/\s+/g, " ").toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 10);
+    if (!items.length) {
+      bar.innerHTML = `<span class="news-bar-empty">لا توجد أخبار متاحة حاليًا.</span>`;
+      return;
+    }
+    const html = items.map((it) => `<span class="news-bar-item"><span class="news-bar-title">${esc(it.title)}</span><span class="news-bar-source">${esc(it.source || "")}</span></span>`).join("");
+    bar.innerHTML = `<div class="news-bar-group">${html}</div><div class="news-bar-group" aria-hidden="true">${html}</div>`;
+  }
+
   function renderTrending(data) {
     $$("[data-trending-root]").forEach((root) => {
       const compact = root.dataset.trendingCompact === "1";
@@ -422,6 +440,7 @@
     });
     const updated = data.updatedAt ? fmtDateTime(data.updatedAt) : "—";
     $$("[data-trending-updated]").forEach((el) => { el.textContent = "آخر تحديث: " + updated; });
+    renderNewsBar(data);
     renderTicker(data);
   }
 
@@ -429,6 +448,8 @@
     $$("[data-trending-body]").forEach((body) => {
       body.innerHTML = `<div class="trending-empty">تعذّر جلب الأخبار الآن.<br />تحقق من اتصالك ثم اضغط «تحديث».</div>`;
     });
+    const bar = $("[data-trending-bar]");
+    if (bar) bar.innerHTML = `<span class="news-bar-empty">تعذّر جلب الأخبار الآن.</span>`;
     $$("[data-trending-updated]").forEach((el) => { el.textContent = "تعذّر التحديث"; });
   }
 
@@ -442,6 +463,8 @@
     $$("[data-trending-body]").forEach((body) => {
       body.innerHTML = `<div class="trending-empty">جارٍ جلب آخر الأخبار...</div>`;
     });
+    const bar = $("[data-trending-bar]");
+    if (bar) bar.innerHTML = `<span class="news-bar-empty">جارٍ جلب آخر الأخبار...</span>`;
     try {
       const res = await fetch("/api/trending" + (force ? "?fresh=1" : ""), {
         cache: force ? "no-store" : "default",

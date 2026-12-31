@@ -575,6 +575,10 @@ var NAV = [
     "href": "#/"
   },
   {
+    "label": "الرائج الآن",
+    "href": "#/trending"
+  },
+  {
     "label": "التقنية",
     "href": "#/category/tech"
   },

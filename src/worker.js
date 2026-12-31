@@ -635,6 +635,177 @@ async function handleLogin(request, env) {
   return json({ ok: true }, 200, { "set-cookie": sessionCookie(token) });
 }
 
+/* ---------------- trending topics (world + Sudan) ---------------- */
+
+const TRENDING_FEEDS = {
+  world: [
+    { url: "https://www.aljazeera.net/rss", source: "الجزيرة نت" },
+    { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC عربي" },
+    { url: "https://rss.dw.com/rdf/rss-ar-all", source: "DW عربية" },
+  ],
+  sudan: [
+    { url: "https://www.bing.com/news/search?q=%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86&format=rss&setlang=ar", source: "" },
+    { url: "https://kushnews.net/feed/", source: "كوش نيوز" },
+    { url: "https://darfur24.com/feed/", source: "دارفور24" },
+  ],
+};
+
+function rssTag(xml, name) {
+  const m = xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`, "i"));
+  return m ? m[1] : "";
+}
+
+function decodeNewsText(value) {
+  let s = String(value || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => {
+      try { return String.fromCodePoint(parseInt(h, 16)); } catch { return ""; }
+    })
+    .replace(/&#(\d+);/g, (_, d) => {
+      try { return String.fromCodePoint(Number(d)); } catch { return ""; }
+    });
+  const map = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+  s = s.replace(/&(amp|quot|apos|lt|gt|nbsp);/g, (_, n) => map[n]);
+  return s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function cleanNewsLink(raw) {
+  let link = decodeNewsText(raw).trim();
+  if (!/^https?:\/\//i.test(link) || link.length > 700) return "";
+  try {
+    const u = new URL(link);
+    if (/bing\.com$/i.test(u.hostname) && u.pathname.indexOf("/news/apiclick") === 0) {
+      const target = u.searchParams.get("url");
+      if (target && /^https?:\/\//i.test(target)) link = target;
+    }
+    return link;
+  } catch {
+    return "";
+  }
+}
+
+function parseNewsItems(xml, limit = 6, defaultSource = "") {
+  const items = [];
+  const re = /<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi;
+  let m;
+  while ((m = re.exec(xml)) && items.length < 80) {
+    const block = m[1];
+    let title = decodeNewsText(rssTag(block, "title"));
+    const link = cleanNewsLink(rssTag(block, "link"));
+    if (!title || !link) continue;
+    let source = decodeNewsText(rssTag(block, "News:Source")) || decodeNewsText(rssTag(block, "source")) || defaultSource;
+    if (!source) {
+      const sep = title.lastIndexOf(" - ");
+      if (sep > 10 && title.length - sep <= 48) {
+        source = title.slice(sep + 3).trim();
+        title = title.slice(0, sep).trim();
+      }
+    }
+    if (!title) continue;
+    const ts = Date.parse(decodeNewsText(rssTag(block, "pubDate")));
+    items.push({
+      title: title.slice(0, 240),
+      link,
+      source: (source || "مصدر إخباري").slice(0, 60),
+      publishedAt: Number.isFinite(ts) ? new Date(ts).toISOString() : null,
+    });
+  }
+  const seen = new Set();
+  const now = Date.now();
+  const recent = items.filter((it) => {
+    if (!it.publishedAt) return true;
+    const age = now - Date.parse(it.publishedAt);
+    return age >= -60 * 60 * 1000 && age <= 14 * 24 * 60 * 60 * 1000;
+  });
+  return (recent.length ? recent : items)
+    .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
+    .filter((it) => {
+      const key = it.title.replace(/\s+/g, " ").toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit);
+}
+
+async function fetchTrendingFeed(feed, limit) {
+  const res = await fetch(feed.url, {
+    headers: {
+      "user-agent": "Mozilla/5.0 (compatible; MohamedSite/1.0; +https://m.mhs1.workers.dev/)",
+      "accept": "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
+      "accept-language": "ar,en;q=0.8",
+    },
+    cf: { cacheTtl: 600, cacheEverything: true },
+  });
+  if (!res.ok) throw new Error(`${feed.source || feed.url} ${res.status}`);
+  const xml = await res.text();
+  const items = parseNewsItems(xml, limit, feed.source || "");
+  if (!items.length) throw new Error(`${feed.source || feed.url} empty`);
+  return items;
+}
+
+async function fetchTrendingGroup(feeds, limit) {
+  const results = await Promise.allSettled(feeds.map((feed) => fetchTrendingFeed(feed, Math.min(limit, 6))));
+  const items = [];
+  const errors = [];
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") items.push(...r.value);
+    else errors.push(r.reason && r.reason.message ? r.reason.message : `feed ${i} failed`);
+  });
+  const seen = new Set();
+  const merged = items
+    .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
+    .filter((it) => {
+      const key = it.title.replace(/\s+/g, " ").toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit)
+    .map((it, i) => ({ rank: i + 1, ...it }));
+  if (!merged.length) throw new Error(errors.join(" | ") || "no items");
+  return merged;
+}
+
+async function getTrending(origin, fresh = false) {
+  let cache = null;
+  try { cache = caches.default; } catch { /* cache unavailable */ }
+  const key = new Request(`${origin}/__trending_cache__`);
+  if (cache && !fresh) {
+    try {
+      const hit = await cache.match(key);
+      if (hit) return await hit.json();
+    } catch { /* ignore corrupt cache */ }
+  }
+  const [worldRes, sudanRes] = await Promise.allSettled([
+    fetchTrendingGroup(TRENDING_FEEDS.world, 12),
+    fetchTrendingGroup(TRENDING_FEEDS.sudan, 12),
+  ]);
+  const world = worldRes.status === "fulfilled" ? worldRes.value : [];
+  const sudan = sudanRes.status === "fulfilled" ? sudanRes.value : [];
+  if (!world.length && !sudan.length) {
+    console.error("trending feeds failed", worldRes.status === "rejected" ? worldRes.reason : "", sudanRes.status === "rejected" ? sudanRes.reason : "");
+    throw new HttpError(502, "تعذّر جلب المواضيع الرائجة الآن، حاول لاحقًا");
+  }
+  const data = {
+    world,
+    sudan,
+    updatedAt: new Date().toISOString(),
+    partial: !world.length || !sudan.length,
+  };
+  if (cache) {
+    try {
+      await cache.put(key, new Response(JSON.stringify(data), {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "public, max-age=600",
+        },
+      }));
+    } catch { /* cache write failure is non-fatal */ }
+  }
+  return data;
+}
+
 async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -653,6 +824,13 @@ async function handleApi(request, env) {
 
   if (path === "/api/content" && method === "GET") {
     return json(await getContent(env));
+  }
+
+  if (path === "/api/trending" && method === "GET") {
+    const fresh = url.searchParams.get("fresh") === "1";
+    const data = await getTrending(url.origin, fresh);
+    if (fresh) return json(data, 200, { "cache-control": "no-store" });
+    return json(data, 200, { "cache-control": "public, max-age=300, stale-while-revalidate=300" });
   }
 
   if (path === "/api/login") {
@@ -1076,7 +1254,7 @@ export default {
     if (path.startsWith("/api/")) {
       try {
         const res = await handleApi(request, env);
-        return withSecurityHeaders(res, { noStore: !path.startsWith("/api/media/") });
+        return withSecurityHeaders(res, { noStore: !path.startsWith("/api/media/") && path !== "/api/trending" });
       } catch (e) {
         if (e instanceof HttpError) {
           return withSecurityHeaders(err(e.message, e.status, e.headers), { noStore: true });

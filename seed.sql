@@ -9,7 +9,7 @@ INSERT INTO settings (key,value) VALUES ('heroLead','شروحات تقنية و�
 INSERT INTO settings (key,value) VALUES ('primaryColor','#1b3a8c');
 INSERT INTO settings (key,value) VALUES ('logoUrl','');
 INSERT INTO settings (key,value) VALUES ('commentsEnabled','1');
-INSERT INTO settings (key,value) VALUES ('nav_json','[{"label":"الرئيسية","href":"#/"},{"label":"التقنية","href":"#/category/tech"},{"label":"تطوير المواقع","href":"#/category/webdev"},{"label":"برامج الحاسوب","href":"#/category/software"},{"label":"أندرويد","href":"#/category/android"},{"label":"آيفون","href":"#/category/iphone"},{"label":"لينكس","href":"#/category/linux"},{"label":"المختبر","href":"#/lab"},{"label":"المزيد","href":"#/categories"}]');
+INSERT INTO settings (key,value) VALUES ('nav_json','[{"label":"الرئيسية","href":"#/"},{"label":"الرائج الآن","href":"#/trending"},{"label":"التقنية","href":"#/category/tech"},{"label":"تطوير المواقع","href":"#/category/webdev"},{"label":"برامج الحاسوب","href":"#/category/software"},{"label":"أندرويد","href":"#/category/android"},{"label":"آيفون","href":"#/category/iphone"},{"label":"لينكس","href":"#/category/linux"},{"label":"المختبر","href":"#/lab"},{"label":"المزيد","href":"#/categories"}]');
 INSERT INTO settings (key,value) VALUES ('footer_json','[]');
 INSERT INTO categories (slug,name,color,sort) VALUES ('tech','التقنية','#1b3a8c',0);
 INSERT INTO categories (slug,name,color,sort) VALUES ('islam','إسلاميات','#1f7a5c',1);

@@ -175,6 +175,8 @@
         </div>
       </section>
 
+      ${trendingSectionHome()}
+
       <section class="section" style="padding-top:0">
         <div class="wrap">
           <div class="section-head">
@@ -221,6 +223,181 @@
           ${sidebar(topByRead(), "")}
         </div>
       </section>`;
+  }
+
+  /* ---------------- Trending topics (world + Sudan) ---------------- */
+
+  const TREND_CACHE_MS = 5 * 60 * 1000;
+  let trendCache = { at: 0, data: null };
+  let RTF = null;
+  try {
+    if (typeof Intl !== "undefined" && Intl.RelativeTimeFormat) {
+      RTF = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
+    }
+  } catch (e) { /* ignore */ }
+
+  function trendIcon(kind) {
+    const paths = {
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3Z"/>',
+      pin: '<path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>'
+    };
+    return `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[kind] || paths.globe}</svg>`;
+  }
+
+  function trendRefreshButton() {
+    return `<button type="button" class="trending-refresh" data-trending-refresh><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg> تحديث</button>`;
+  }
+
+  function trendPanel(scope, title, subtitle, kind) {
+    return `
+      <article class="trending-panel" data-trending-panel="${scope}">
+        <div class="trending-panel-head">
+          <div class="trending-panel-title">
+            <span class="trending-icon">${trendIcon(kind)}</span>
+            <div>
+              <strong>${esc(title)}</strong>
+              <small>${esc(subtitle)}</small>
+            </div>
+          </div>
+        </div>
+        <div class="trending-body" data-trending-body>
+          <div class="trending-empty">جارٍ جلب آخر المواضيع...</div>
+        </div>
+      </article>`;
+  }
+
+  function trendingSectionHome() {
+    return `
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>الرائج الآن</h2>
+              <p>آخر المواضيع المتداولة عالميًا وفي السودان — تُحدَّث تلقائيًا</p>
+            </div>
+            <a class="section-more" href="#/trending">كل الرائج ←</a>
+          </div>
+          <div class="trending-grid" data-trending-root data-trending-compact="1">
+            ${trendPanel("world", "عالميًا", "أبرز المواضيع المتداولة حول العالم", "globe")}
+            ${trendPanel("sudan", "في السودان", "آخر المواضيع الرائجة محليًا", "pin")}
+          </div>
+          <div class="trending-foot">
+            <span class="trending-updated" data-trending-updated>جارٍ التحديث...</span>
+            ${trendRefreshButton()}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function viewTrending() {
+    document.title = `الرائج الآن — ${SITE.name}`;
+    return `
+      ${pageHead("الرائج الآن", "آخر المواضيع الرائجة عالميًا ومحليًا في السودان — قائمة تُحدَّث تلقائيًا من مصادر إخبارية عربية.", "الرائج الآن")}
+      <section class="section" style="padding-top:0">
+        <div class="wrap">
+          <div class="trending-grid" data-trending-root>
+            ${trendPanel("world", "عالميًا", "أبرز المواضيع المتداولة حول العالم", "globe")}
+            ${trendPanel("sudan", "في السودان", "آخر المواضيع الرائجة محليًا", "pin")}
+          </div>
+          <div class="trending-foot">
+            <span class="trending-updated" data-trending-updated>جارٍ التحديث...</span>
+            ${trendRefreshButton()}
+          </div>
+          <p class="trending-note">المصدر: Google News — تُحدَّث القائمة تلقائيًا كل بضع دقائق، والروابط تفتح في نافذة جديدة.</p>
+        </div>
+      </section>`;
+  }
+
+  function timeAgo(iso) {
+    const ts = Date.parse(iso);
+    if (!Number.isFinite(ts)) return "";
+    const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+    if (mins < 1) return "الآن";
+    if (mins < 60) return RTF ? RTF.format(-mins, "minute") : `قبل ${mins} دقيقة`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return RTF ? RTF.format(-hours, "hour") : `قبل ${hours} ساعة`;
+    const days = Math.floor(hours / 24);
+    if (days <= 7) return RTF ? RTF.format(-days, "day") : `قبل ${days} يوم`;
+    const d = new Date(ts);
+    return isNaN(d) ? "" : d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+  }
+
+  function fmtDateTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    try {
+      return d.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    } catch {
+      return d.toLocaleString();
+    }
+  }
+
+  function trendItem(it) {
+    const link = /^https?:\/\//i.test(it.link || "") ? it.link : "#/trending";
+    const rank = Number(it.rank) || 0;
+    return `
+      <li class="trending-item${rank > 0 && rank <= 3 ? " is-top" : ""}">
+        <span class="trending-rank" aria-hidden="true">${rank || "•"}</span>
+        <div class="trending-copy">
+          <a href="${esc(link)}" target="_blank" rel="noopener">${esc(it.title || "")}</a>
+          <div class="trending-meta">
+            <span class="trending-source">${esc(it.source || "Google News")}</span>
+            ${it.publishedAt ? `<span>·</span><span>${esc(timeAgo(it.publishedAt))}</span>` : ""}
+          </div>
+        </div>
+      </li>`;
+  }
+
+  function renderTrending(data) {
+    $$("[data-trending-root]").forEach((root) => {
+      const compact = root.dataset.trendingCompact === "1";
+      ["world", "sudan"].forEach((scope) => {
+        const body = root.querySelector(`[data-trending-panel="${scope}"] [data-trending-body]`);
+        if (!body) return;
+        const items = Array.isArray(data[scope]) ? data[scope] : [];
+        body.innerHTML = items.length
+          ? `<ol class="trending-list">${items.slice(0, compact ? 5 : 12).map(trendItem).join("")}</ol>`
+          : `<div class="trending-empty">لا توجد مواضيع متاحة حاليًا في هذا القسم.</div>`;
+      });
+    });
+    const updated = data.updatedAt ? fmtDateTime(data.updatedAt) : "—";
+    $$("[data-trending-updated]").forEach((el) => { el.textContent = "آخر تحديث: " + updated; });
+  }
+
+  function renderTrendingError() {
+    $$("[data-trending-body]").forEach((body) => {
+      body.innerHTML = `<div class="trending-empty">تعذّر جلب المواضيع الرائجة الآن.<br />تحقق من اتصالك ثم اضغط «تحديث».</div>`;
+    });
+    $$("[data-trending-updated]").forEach((el) => { el.textContent = "تعذّر التحديث"; });
+  }
+
+  async function loadTrending(force = false) {
+    if (!$("[data-trending-root]")) return;
+    const now = Date.now();
+    if (!force && trendCache.data && now - trendCache.at < TREND_CACHE_MS) {
+      renderTrending(trendCache.data);
+      return;
+    }
+    $$("[data-trending-body]").forEach((body) => {
+      body.innerHTML = `<div class="trending-empty">جارٍ جلب آخر المواضيع...</div>`;
+    });
+    try {
+      const res = await fetch("/api/trending" + (force ? "?fresh=1" : ""), {
+        cache: force ? "no-store" : "default",
+        headers: { accept: "application/json" },
+      });
+      if (!res.ok) throw new Error("trending request failed");
+      const data = await res.json();
+      if (!data || !Array.isArray(data.world) || !Array.isArray(data.sudan)) throw new Error("bad trending payload");
+      trendCache = { at: Date.now(), data };
+      renderTrending(data);
+    } catch (e) {
+      renderTrendingError();
+    }
+  }
+
+  function initTrending() {
+    if ($("[data-trending-root]")) loadTrending(false);
   }
 
   function viewCategory(slug) {
@@ -586,6 +763,8 @@ console.log("مرحبًا من " + site);</code></pre>
       html = viewCategories();
     } else if (parts[0] === "lab") {
       html = viewLab();
+    } else if (parts[0] === "trending") {
+      html = viewTrending();
     } else if (parts[0] === "search") {
       html = viewSearch(parts[1] || "");
     } else if (parts[0] === "about") {
@@ -608,6 +787,7 @@ console.log("مرحبًا من " + site);</code></pre>
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     initReveal();
     bindDynamic();
+    initTrending();
   }
 
   function highlightNav(cat, section) {
@@ -617,6 +797,7 @@ console.log("مرحبًا من " + site);</code></pre>
       if (section === undefined) active = href === "#/";
       else if (cat) active = href === `#/category/${cat}`;
       else if (section === "lab") active = href === "#/lab";
+      else if (section === "trending") active = href === "#/trending";
       else active = false;
       a.classList.toggle("active", active);
     });
@@ -646,6 +827,7 @@ console.log("مرحبًا من " + site);</code></pre>
       phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
       linux: '<path d="m4 17 6-6-6-6M12 19h8"/>',
       lab: '<path d="M9 3h6M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/><path d="M7.5 15h9"/>',
+      trend: '<path d="M12 22c4.4 0 7-2.9 7-6.8 0-2.8-1.8-5.4-3.7-7.2-.9-.9-1.8-2-2.1-3.5-2.6 1.3-4.2 3.6-4.2 6.1 0 .9.2 1.7.5 2.4-1-.4-1.9-1.2-2.5-2.2C5.9 12.3 5 14 5 15.9 5 19.4 7.8 22 12 22Z"/>',
       grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
       file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/>',
       folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
@@ -655,6 +837,7 @@ console.log("مرحبًا من " + site);</code></pre>
     let key = "link";
     if (href === "#/") key = "home";
     else if (href === "#/lab") key = "lab";
+    else if (href === "#/trending") key = "trend";
     else if (href === "#/categories") key = "grid";
     else if (href.indexOf("#/category/") === 0) key = catMap[href.slice(11)] || "folder";
     else if (href.indexOf("#/page/") === 0) key = "file";
@@ -759,6 +942,13 @@ console.log("مرحبًا من " + site);</code></pre>
       }
     });
 
+    document.addEventListener("click", (e) => {
+      const refresh = e.target.closest && e.target.closest("[data-trending-refresh]");
+      if (!refresh) return;
+      e.preventDefault();
+      loadTrending(true);
+    });
+
     const searchBar = $("#searchBar");
     const searchInput = $("#searchInput");
     $("#searchToggle").addEventListener("click", () => {
@@ -785,9 +975,9 @@ console.log("مرحبًا من " + site);</code></pre>
 
     $("#toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-    let wasDesktop = window.innerWidth > 1060;
+    let wasDesktop = window.innerWidth > 1180;
     window.addEventListener("resize", () => {
-      const isDesktop = window.innerWidth > 1060;
+      const isDesktop = window.innerWidth > 1180;
       if (isDesktop !== wasDesktop) {
         wasDesktop = isDesktop;
         if (isDesktop) closeMenu();

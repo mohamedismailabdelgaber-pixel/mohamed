@@ -23,7 +23,7 @@ const SECURITY_HEADERS = {
   "content-security-policy": [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src 'self' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "connect-src 'self'",
@@ -637,16 +637,20 @@ async function handleLogin(request, env) {
 
 /* ---------------- trending topics (world + Sudan) ---------------- */
 
+const SUDAN_KEYWORDS = /السودان|السوداني|الخرطوم|دارفور|كسلا|القضارف|بورتسودان|الدعم السريع|الفاشر|نيالا|الأبيض|الرصيرص|سنار|ود مدني/i;
+
 const TRENDING_FEEDS = {
   world: [
     { url: "https://www.aljazeera.net/rss", source: "الجزيرة نت" },
     { url: "https://feeds.bbci.co.uk/arabic/rss.xml", source: "BBC عربي" },
     { url: "https://rss.dw.com/rdf/rss-ar-all", source: "DW عربية" },
+    { url: "https://www.france24.com/ar/rss", source: "فرانس 24" },
   ],
   sudan: [
-    { url: "https://www.bing.com/news/search?q=%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86&format=rss&setlang=ar", source: "" },
-    { url: "https://kushnews.net/feed/", source: "كوش نيوز" },
+    { url: "https://www.dabangasudan.org/ar/feed", source: "راديو دبنقا" },
     { url: "https://darfur24.com/feed/", source: "دارفور24" },
+    { url: "https://kushnews.net/feed/", source: "كوش نيوز" },
+    { url: "https://www.aljazeera.net/rss", source: "الجزيرة نت", filter: SUDAN_KEYWORDS },
   ],
 };
 
@@ -669,31 +673,17 @@ function decodeNewsText(value) {
   return s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
-function cleanNewsLink(raw) {
-  let link = decodeNewsText(raw).trim();
-  if (!/^https?:\/\//i.test(link) || link.length > 700) return "";
-  try {
-    const u = new URL(link);
-    if (/bing\.com$/i.test(u.hostname) && u.pathname.indexOf("/news/apiclick") === 0) {
-      const target = u.searchParams.get("url");
-      if (target && /^https?:\/\//i.test(target)) link = target;
-    }
-    return link;
-  } catch {
-    return "";
-  }
-}
-
-function parseNewsItems(xml, limit = 6, defaultSource = "") {
+function parseNewsItems(xml, limit = 6, defaultSource = "", filter = null) {
   const items = [];
   const re = /<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi;
   let m;
-  while ((m = re.exec(xml)) && items.length < 80) {
+  while ((m = re.exec(xml)) && items.length < 100) {
     const block = m[1];
     let title = decodeNewsText(rssTag(block, "title"));
-    const link = cleanNewsLink(rssTag(block, "link"));
-    if (!title || !link) continue;
-    let source = decodeNewsText(rssTag(block, "News:Source")) || decodeNewsText(rssTag(block, "source")) || defaultSource;
+    if (!title) continue;
+    let summary = decodeNewsText(rssTag(block, "description"));
+    if (summary.length > 220) summary = summary.slice(0, 217).replace(/\s+\S*$/, "") + "…";
+    let source = defaultSource || decodeNewsText(rssTag(block, "News:Source")) || decodeNewsText(rssTag(block, "source"));
     if (!source) {
       const sep = title.lastIndexOf(" - ");
       if (sep > 10 && title.length - sep <= 48) {
@@ -702,10 +692,11 @@ function parseNewsItems(xml, limit = 6, defaultSource = "") {
       }
     }
     if (!title) continue;
+    if (filter && !filter.test(title + " " + summary)) continue;
     const ts = Date.parse(decodeNewsText(rssTag(block, "pubDate")));
     items.push({
-      title: title.slice(0, 240),
-      link,
+      title: title.slice(0, 220),
+      summary: summary.slice(0, 220),
       source: (source || "مصدر إخباري").slice(0, 60),
       publishedAt: Number.isFinite(ts) ? new Date(ts).toISOString() : null,
     });
@@ -739,13 +730,13 @@ async function fetchTrendingFeed(feed, limit) {
   });
   if (!res.ok) throw new Error(`${feed.source || feed.url} ${res.status}`);
   const xml = await res.text();
-  const items = parseNewsItems(xml, limit, feed.source || "");
+  const items = parseNewsItems(xml, feed.filter ? 40 : limit, feed.source || "", feed.filter || null);
   if (!items.length) throw new Error(`${feed.source || feed.url} empty`);
-  return items;
+  return items.slice(0, limit);
 }
 
-async function fetchTrendingGroup(feeds, limit) {
-  const results = await Promise.allSettled(feeds.map((feed) => fetchTrendingFeed(feed, Math.min(limit, 6))));
+async function fetchTrendingGroup(feeds, limit, exclude = null) {
+  const results = await Promise.allSettled(feeds.map((feed) => fetchTrendingFeed(feed, 4)));
   const items = [];
   const errors = [];
   results.forEach((r, i) => {
@@ -756,6 +747,7 @@ async function fetchTrendingGroup(feeds, limit) {
   const merged = items
     .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
     .filter((it) => {
+      if (exclude && exclude.test(it.title + " " + (it.summary || ""))) return false;
       const key = it.title.replace(/\s+/g, " ").toLowerCase();
       if (seen.has(key)) return false;
       seen.add(key);
@@ -770,7 +762,7 @@ async function fetchTrendingGroup(feeds, limit) {
 async function getTrending(origin, fresh = false) {
   let cache = null;
   try { cache = caches.default; } catch { /* cache unavailable */ }
-  const key = new Request(`${origin}/__trending_cache__`);
+  const key = new Request(`${origin}/__trending_cache_v2__`);
   if (cache && !fresh) {
     try {
       const hit = await cache.match(key);
@@ -778,14 +770,14 @@ async function getTrending(origin, fresh = false) {
     } catch { /* ignore corrupt cache */ }
   }
   const [worldRes, sudanRes] = await Promise.allSettled([
-    fetchTrendingGroup(TRENDING_FEEDS.world, 12),
+    fetchTrendingGroup(TRENDING_FEEDS.world, 12, SUDAN_KEYWORDS),
     fetchTrendingGroup(TRENDING_FEEDS.sudan, 12),
   ]);
   const world = worldRes.status === "fulfilled" ? worldRes.value : [];
   const sudan = sudanRes.status === "fulfilled" ? sudanRes.value : [];
   if (!world.length && !sudan.length) {
     console.error("trending feeds failed", worldRes.status === "rejected" ? worldRes.reason : "", sudanRes.status === "rejected" ? sudanRes.reason : "");
-    throw new HttpError(502, "تعذّر جلب المواضيع الرائجة الآن، حاول لاحقًا");
+    throw new HttpError(502, "تعذّر جلب الأخبار الآن، حاول لاحقًا");
   }
   const data = {
     world,
@@ -1250,6 +1242,17 @@ async function handleApi(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.protocol === "http:") {
+      url.protocol = "https:";
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: url.toString(),
+          "strict-transport-security": SECURITY_HEADERS["strict-transport-security"],
+          "cache-control": "public, max-age=3600",
+        },
+      });
+    }
     const path = url.pathname.replace(/\/+$/, "") || "/";
     if (path.startsWith("/api/")) {
       try {

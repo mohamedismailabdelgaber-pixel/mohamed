@@ -1,6 +1,32 @@
 (() => {
   "use strict";
 
+  function paintDeferredStyles(root) {
+    if (!root || root.nodeType !== 1) return;
+    const nodes = [];
+    if (root.matches && root.matches("[data-style]")) nodes.push(root);
+    if (root.querySelectorAll) nodes.push(...root.querySelectorAll("[data-style]"));
+    for (const el of nodes) {
+      const css = el.getAttribute("data-style");
+      el.removeAttribute("data-style");
+      if (!css) continue;
+      for (const part of css.split(";")) {
+        const i = part.indexOf(":");
+        if (i < 1) continue;
+        const prop = part.slice(0, i).trim();
+        const value = part.slice(i + 1).trim();
+        if (!/^[a-z-]+$/i.test(prop) || !value) continue;
+        el.style.setProperty(prop, value);
+      }
+    }
+  }
+  const deferredStyleObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const n of m.addedNodes) if (n.nodeType === 1) paintDeferredStyles(n);
+    }
+  });
+  deferredStyleObserver.observe(document.documentElement, { childList: true, subtree: true });
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -161,7 +187,7 @@
   const catOf = (slug) => state.categories.find((c) => c.slug === slug) || { name: slug, color: "#1b3a8c" };
   const catBadge = (slug) => {
     const c = catOf(slug);
-    return `<span class="badge badge-cat" style="background:${esc(c.color)}">${esc(c.name)}</span>`;
+    return `<span class="badge badge-cat" data-style="background:${esc(c.color)}">${esc(c.name)}</span>`;
   };
 
   /* ---------------- Modal ---------------- */
@@ -184,7 +210,7 @@
     openModal({
       title,
       small: true,
-      body: `<p style="margin:0;color:var(--muted)">${esc(text)}</p>`,
+      body: `<p data-style="margin:0;color:var(--muted)">${esc(text)}</p>`,
       foot: `
         <button class="btn btn-danger" id="confirmYes">${esc(confirmLabel)}</button>
         <button class="btn btn-ghost" id="confirmNo">إلغاء</button>`,
@@ -278,7 +304,7 @@
                 return `
                   <div class="bar-row">
                     <span class="bar-label">${esc(c.name)}</span>
-                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round((n / maxCat) * 100)}%;background:${esc(c.color)}"></div></div>
+                    <div class="bar-track"><div class="bar-fill" data-style="width:${Math.round((n / maxCat) * 100)}%;background:${esc(c.color)}"></div></div>
                     <span class="bar-count">${n}</span>
                   </div>`;
               }).join("")}
@@ -413,7 +439,7 @@
             </div>
             <div class="field">
               <label for="pfSlug">الرابط (Slug) *</label>
-              <input id="pfSlug" required value="${esc(p.slug)}" placeholder="learn-programming" dir="ltr" style="text-align:left" pattern="[a-z0-9][a-z0-9-]{1,80}" />
+              <input id="pfSlug" required value="${esc(p.slug)}" placeholder="learn-programming" dir="ltr" data-style="text-align:left" pattern="[a-z0-9][a-z0-9-]{1,80}" />
               <span class="hint">أحرف إنجليزية صغيرة وأرقام وشرطات فقط، بدون مسافات.</span>
             </div>
             <div class="field">
@@ -439,7 +465,7 @@
             </div>
             <div class="field">
               <label for="pfCover">صورة الغلاف (رابط)</label>
-              <input id="pfCover" value="${esc(p.cover || "")}" dir="ltr" style="text-align:left" placeholder="/api/media/xxxx أو رابط صورة" />
+              <input id="pfCover" value="${esc(p.cover || "")}" dir="ltr" data-style="text-align:left" placeholder="/api/media/xxxx أو رابط صورة" />
               <span class="hint">انسخ رابطًا من قسم «الوسائط» والصقه هنا.</span>
             </div>
             <div class="field full">
@@ -457,7 +483,7 @@
             <div class="field full">
               <label for="pfBody">محتوى المقال (HTML مسموح: h2, p, ul, li, blockquote, strong)</label>
               <textarea id="pfBody" class="code" rows="12" placeholder="<p>اكتب فقرات المقال هنا...</p>">${esc(p.body)}</textarea>
-              <span class="hint"><button type="button" class="btn btn-sm btn-outline" id="previewToggle" style="margin-top:6px">معاينة المحتوى</button></span>
+              <span class="hint"><button type="button" class="btn btn-sm btn-outline" id="previewToggle" data-style="margin-top:6px">معاينة المحتوى</button></span>
             </div>
             <div class="field full">
               <div class="check-row">
@@ -543,7 +569,7 @@
           ${state.categories.map((c) => `
             <div class="cat-card">
               <div class="cat-card-top">
-                <div class="cat-dot" style="background:${esc(c.color)}">${esc(c.name.slice(0, 1))}</div>
+                <div class="cat-dot" data-style="background:${esc(c.color)}">${esc(c.name.slice(0, 1))}</div>
                 <div>
                   <h4>${esc(c.name)}</h4>
                   <small>${esc(c.slug)}</small>
@@ -602,7 +628,7 @@
             </div>
             <div class="field full">
               <label for="cfSlug">الرابط (Slug) *</label>
-              <input id="cfSlug" required value="${esc(c.slug)}" dir="ltr" style="text-align:left" placeholder="misc" pattern="[a-z0-9][a-z0-9-]{1,80}" ${isEdit ? "disabled" : ""} />
+              <input id="cfSlug" required value="${esc(c.slug)}" dir="ltr" data-style="text-align:left" placeholder="misc" pattern="[a-z0-9][a-z0-9-]{1,80}" ${isEdit ? "disabled" : ""} />
               <span class="hint">${isEdit ? "لا يمكن تغيير رابط القسم بعد إنشائه." : "أحرف إنجليزية صغيرة وأرقام وشرطات فقط."}</span>
             </div>
             <div class="field full">
@@ -680,7 +706,7 @@
               </div>
               <div class="field">
                 <label for="sfEmail">البريد الإلكتروني للتواصل</label>
-                <input id="sfEmail" type="email" value="${esc(s.email || "")}" dir="ltr" style="text-align:left" />
+                <input id="sfEmail" type="email" value="${esc(s.email || "")}" dir="ltr" data-style="text-align:left" />
               </div>
               <div class="field">
                 <label for="sfHeroTitle">عنوان الواجهة الرئيسية</label>
@@ -759,9 +785,9 @@
           </form>
         </div>
 
-        <div class="settings-card" style="margin-top:18px">
-          <h3 style="margin-bottom:6px">معلومات الجلسة</h3>
-          <p style="color:var(--muted);margin:0;font-size:0.9rem">الجلسة محفوظة في كوكي HttpOnly آمنة وغير قابلة للقراءة من JavaScript، وتنتهي بعد 14 يومًا أو فور تغيير كلمة المرور. كلمة المرور تُخزَّن بصيغة PBKDF2-SHA256 مع ملح عشوائي، مع تحديد محاولات الدخول لمنع التخمين.</p>
+        <div class="settings-card" data-style="margin-top:18px">
+          <h3 data-style="margin-bottom:6px">معلومات الجلسة</h3>
+          <p data-style="color:var(--muted);margin:0;font-size:0.9rem">الجلسة محفوظة في كوكي HttpOnly آمنة وغير قابلة للقراءة من JavaScript، وتنتهي بعد 14 يومًا أو فور تغيير كلمة المرور. كلمة المرور تُخزَّن بصيغة PBKDF2-SHA256 مع ملح عشوائي، مع تحديد محاولات الدخول لمنع التخمين.</p>
         </div>
       </div>`;
 
@@ -806,7 +832,7 @@
                 ${state.pages.map((pg) => `
                   <tr>
                     <td class="td-title">${esc(pg.title)}</td>
-                    <td><span class="td-sub" style="margin:0">${esc(pg.slug)}</span></td>
+                    <td><span class="td-sub" data-style="margin:0">${esc(pg.slug)}</span></td>
                     <td>${pg.status === "draft" ? `<span class="badge badge-no">مسودة</span>` : `<span class="badge badge-yes">منشورة</span>`}</td>
                     <td>${pg.show_in_menu ? `<span class="badge badge-yes">نعم</span>` : `<span class="badge badge-no">لا</span>`}</td>
                     <td>${fmtDate((pg.updated_at || "").slice(0, 10))}</td>
@@ -857,7 +883,7 @@
             </div>
             <div class="field">
               <label for="gfSlug">الرابط (Slug) *</label>
-              <input id="gfSlug" required value="${esc(pg.slug)}" dir="ltr" style="text-align:left" placeholder="about" pattern="[a-z0-9][a-z0-9-]{1,80}" />
+              <input id="gfSlug" required value="${esc(pg.slug)}" dir="ltr" data-style="text-align:left" placeholder="about" pattern="[a-z0-9][a-z0-9-]{1,80}" />
             </div>
             <div class="field">
               <label for="gfStatus">الحالة</label>
@@ -966,7 +992,7 @@
                 <button class="btn btn-sm btn-outline" data-copy-url="/api/media/${esc(m.id)}">نسخ الرابط</button>
                 <button class="btn btn-sm btn-danger" data-del-media="${esc(m.id)}">حذف</button>
               </div>
-            </div>`).join("") || `<div class="empty" style="grid-column:1/-1"><h3>مكتبة الوسائط فارغة</h3><p>ارفع أول صورة لتظهر هنا.</p></div>`}
+            </div>`).join("") || `<div class="empty" data-style="grid-column:1/-1"><h3>مكتبة الوسائط فارغة</h3><p>ارفع أول صورة لتظهر هنا.</p></div>`}
         </div>
       </div>`;
 
@@ -976,7 +1002,7 @@
       const files = Array.from(input.files || []);
       if (!files.length) return;
       const status = $("#uploadStatus");
-      status.innerHTML = `<div class="panel" style="padding:12px 16px;margin-bottom:14px">جارٍ رفع ${files.length} صورة...</div>`;
+      status.innerHTML = `<div class="panel" data-style="padding:12px 16px;margin-bottom:14px">جارٍ رفع ${files.length} صورة...</div>`;
       let ok = 0, fail = 0;
       for (const f of files) {
         try { await uploadMediaFile(f); ok++; } catch (e) { fail++; toast(`${f.name}: ${e.message}`, true); }
@@ -1016,7 +1042,7 @@
       const list = state.comments.filter((c) => filter === "all" || c.status === filter);
       const badge = (st) => st === "approved"
         ? `<span class="badge badge-yes">معتمد</span>`
-        : st === "spam" ? `<span class="badge badge-no">مزعج</span>` : `<span class="badge" style="background:var(--warning-soft);color:var(--warning)">قيد المراجعة</span>`;
+        : st === "spam" ? `<span class="badge badge-no">مزعج</span>` : `<span class="badge" data-style="background:var(--warning-soft);color:var(--warning)">قيد المراجعة</span>`;
       $("#content").innerHTML = `
         <div class="content-wrap">
           <div class="page-intro">
@@ -1039,7 +1065,7 @@
                   ${list.map((c) => `
                     <tr>
                       <td class="td-title">${esc(c.name)}${c.email ? `<span class="td-sub">${esc(c.email)}</span>` : ""}</td>
-                      <td style="max-width:320px">${esc(c.body)}</td>
+                      <td data-style="max-width:320px">${esc(c.body)}</td>
                       <td>${c.post_title ? `<a href="#posts">${esc(c.post_title)}</a>` : `<span class="td-sub">${esc(c.post_slug)}</span>`}</td>
                       <td>${fmtDate((c.created_at || "").slice(0, 10))}</td>
                       <td>${badge(c.status)}</td>
@@ -1089,7 +1115,7 @@
     const rowHtml = (l = { label: "", href: "" }) => `
       <div class="menu-row">
         <input class="menu-label" placeholder="اسم الرابط (مثال: من نحن)" value="${esc(l.label)}" />
-        <input class="menu-href" placeholder="#/page/about أو https://..." value="${esc(l.href)}" dir="ltr" style="text-align:left" />
+        <input class="menu-href" placeholder="#/page/about أو https://..." value="${esc(l.href)}" dir="ltr" data-style="text-align:left" />
         <button type="button" class="btn btn-sm btn-danger menu-remove">حذف</button>
       </div>`;
 
@@ -1102,19 +1128,19 @@
           </div>
         </div>
 
-        <div class="settings-card" style="max-width:920px">
-          <h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div class="settings-card" data-style="max-width:920px">
+          <h3 data-style="display:flex;align-items:center;justify-content:space-between;gap:10px">
             القائمة العلوية
             <button class="btn btn-sm btn-outline" id="addNavRow">+ إضافة رابط</button>
           </h3>
           <div id="navRows" class="menu-rows">
             ${(state.menu.nav.length ? state.menu.nav : []).map(rowHtml).join("")}
           </div>
-          <p class="hint" style="color:var(--muted);font-size:0.82rem;margin:8px 0 0">أمثلة: <code>#/</code> الرئيسية، <code>#/category/tech</code> قسم، <code>#/page/about</code> صفحة، أو رابط خارجي كامل.</p>
+          <p class="hint" data-style="color:var(--muted);font-size:0.82rem;margin:8px 0 0">أمثلة: <code>#/</code> الرئيسية، <code>#/category/tech</code> قسم، <code>#/page/about</code> صفحة، أو رابط خارجي كامل.</p>
 
-          <hr style="border:none;border-top:1px dashed var(--border);margin:22px 0" />
+          <hr data-style="border:none;border-top:1px dashed var(--border);margin:22px 0" />
 
-          <h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <h3 data-style="display:flex;align-items:center;justify-content:space-between;gap:10px">
             روابط الفوتر
             <button class="btn btn-sm btn-outline" id="addFooterRow">+ إضافة رابط</button>
           </h3>
@@ -1122,7 +1148,7 @@
             ${(state.menu.footer.length ? state.menu.footer : []).map(rowHtml).join("")}
           </div>
 
-          <hr style="border:none;border-top:1px dashed var(--border);margin:22px 0" />
+          <hr data-style="border:none;border-top:1px dashed var(--border);margin:22px 0" />
 
           <div class="check-row">
             <input type="checkbox" id="commentsEnabled" ${state.settings.commentsEnabled !== "0" ? "checked" : ""} />
@@ -1212,28 +1238,28 @@
             <div class="form-grid">
               <div class="field">
                 <label for="apColor">اللون الرئيسي</label>
-                <div style="display:flex;gap:10px;align-items:center">
+                <div data-style="display:flex;gap:10px;align-items:center">
                   <input type="color" id="apColor" value="${esc(/^#[0-9a-fA-F]{6}$/.test(s.primaryColor || "") ? s.primaryColor : "#1b3a8c")}" />
-                  <input type="text" id="apColorText" value="${esc(s.primaryColor || "#1b3a8c")}" dir="ltr" style="text-align:left" />
+                  <input type="text" id="apColorText" value="${esc(s.primaryColor || "#1b3a8c")}" dir="ltr" data-style="text-align:left" />
                 </div>
                 <span class="hint">يُطبّق على الأزرار والروابط والعناوين في الموقع كله.</span>
               </div>
               <div class="field">
                 <label>معاينة اللون</label>
-                <div style="display:flex;gap:8px;align-items:center">
-                  <span id="colorPreview" style="display:inline-block;width:64px;height:40px;border-radius:10px;background:${esc(s.primaryColor || "#1b3a8c")}"></span>
+                <div data-style="display:flex;gap:8px;align-items:center">
+                  <span id="colorPreview" data-style="display:inline-block;width:64px;height:40px;border-radius:10px;background:${esc(s.primaryColor || "#1b3a8c")}"></span>
                   <button type="button" class="btn btn-sm btn-outline" id="resetColor">الافتراضي</button>
                 </div>
               </div>
               <div class="field full">
                 <label>شعار الموقع</label>
-                <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-                  <img src="${esc(s.logoUrl || "img/logo.jpg")}" alt="الشعار" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:#fff" />
+                <div data-style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+                  <img src="${esc(s.logoUrl || "img/logo.jpg")}" alt="الشعار" data-style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:#fff" />
                   <div>
                     <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
                     <button type="button" class="btn btn-outline btn-sm" id="uploadLogoBtn">رفع شعار جديد</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="removeLogo">إرجاع الشعار الأصلي</button>
-                    <p class="hint" style="margin-top:6px">PNG أو JPG أو WEBP أو AVIF — بحد أقصى 1.2 ميجابايت. يُفضّل صورة مربعة.</p>
+                    <p class="hint" data-style="margin-top:6px">PNG أو JPG أو WEBP أو AVIF — بحد أقصى 1.2 ميجابايت. يُفضّل صورة مربعة.</p>
                   </div>
                 </div>
                 <input type="hidden" id="apLogoUrl" value="${esc(s.logoUrl || "")}" />

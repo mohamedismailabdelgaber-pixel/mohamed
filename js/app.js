@@ -1,6 +1,32 @@
 (() => {
   "use strict";
 
+  function paintDeferredStyles(root) {
+    if (!root || root.nodeType !== 1) return;
+    const nodes = [];
+    if (root.matches && root.matches("[data-style]")) nodes.push(root);
+    if (root.querySelectorAll) nodes.push(...root.querySelectorAll("[data-style]"));
+    for (const el of nodes) {
+      const css = el.getAttribute("data-style");
+      el.removeAttribute("data-style");
+      if (!css) continue;
+      for (const part of css.split(";")) {
+        const i = part.indexOf(":");
+        if (i < 1) continue;
+        const prop = part.slice(0, i).trim();
+        const value = part.slice(i + 1).trim();
+        if (!/^[a-z-]+$/i.test(prop) || !value) continue;
+        el.style.setProperty(prop, value);
+      }
+    }
+  }
+  const deferredStyleObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const n of m.addedNodes) if (n.nodeType === 1) paintDeferredStyles(n);
+    }
+  });
+  deferredStyleObserver.observe(document.documentElement, { childList: true, subtree: true });
+
   const app = document.getElementById("app");
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -56,12 +82,12 @@
       : `background:${gradientFor(p.cat)}`;
     return `
       <article class="post-card reveal">
-        <div class="post-thumb" style="${thumbStyle}">
+        <div class="post-thumb" data-style="${thumbStyle}">
           <span>${esc(c.name)}</span>
         </div>
         <div class="post-card-body">
           <div class="post-meta">
-            <span class="post-cat" style="background:${c.color}">${esc(c.name)}</span>
+            <span class="post-cat" data-style="background:${c.color}">${esc(c.name)}</span>
             <span>${fmtDate(p.date)}</span>
             <span>· ${p.read} دقائق قراءة</span>
           </div>
@@ -108,7 +134,7 @@
           <div class="cat-list">
             ${CATEGORIES.map((c) => `
               <a class="cat-item" href="#/category/${c.slug}">
-                <span class="cat-name"><i style="background:${c.color}"></i>${esc(c.name)}</span>
+                <span class="cat-name"><i data-style="background:${c.color}"></i>${esc(c.name)}</span>
                 <span class="cat-count">${catCount(c.slug)}</span>
               </a>`).join("")}
           </div>
@@ -170,14 +196,14 @@
             <a class="section-more" href="#/categories">كل الأقسام ←</a>
           </div>
           <div class="chip-row">
-            ${CATEGORIES.map((c) => `<a class="chip" href="#/category/${c.slug}"><i style="background:${c.color}"></i>${esc(c.name)}</a>`).join("")}
+            ${CATEGORIES.map((c) => `<a class="chip" href="#/category/${c.slug}"><i data-style="background:${c.color}"></i>${esc(c.name)}</a>`).join("")}
           </div>
         </div>
       </section>
 
       ${trendingSectionHome()}
 
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap">
           <div class="section-head">
             <div>
@@ -190,13 +216,13 @@
               <span class="featured-badge">${esc(fc.name)} · مميز</span>
               <h2><a href="#/post/${featured.slug}">${esc(featured.title)}</a></h2>
               <p>${esc(featured.excerpt)}</p>
-              <div class="post-meta" style="margin-bottom:16px">
+              <div class="post-meta" data-style="margin-bottom:16px">
                 <span>${fmtDate(featured.date)}</span>
                 <span>· ${featured.read} دقائق قراءة</span>
               </div>
               <a class="read-more" href="#/post/${featured.slug}">اقرأ المقال كاملًا <span aria-hidden="true">←</span></a>
             </div>
-            <div class="featured-art" style="background:${gradientFor(featured.cat)}">
+            <div class="featured-art" data-style="background:${gradientFor(featured.cat)}">
               <div class="art-inner">
                 <img class="art-logo" src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" />
                 <span class="art-label">${esc(SITE.name)}</span>
@@ -206,7 +232,7 @@
         </div>
       </section>
 
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap content-layout">
           <div>
             <div class="section-head">
@@ -261,25 +287,25 @@
           </div>
         </div>
         <div class="trending-body" data-trending-body>
-          <div class="trending-empty">جارٍ جلب آخر المواضيع...</div>
+          <div class="trending-empty">جارٍ جلب آخر الأخبار...</div>
         </div>
       </article>`;
   }
 
   function trendingSectionHome() {
     return `
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap">
           <div class="section-head">
             <div>
-              <h2>الرائج الآن</h2>
-              <p>آخر المواضيع المتداولة عالميًا وفي السودان — تُحدَّث تلقائيًا</p>
+              <h2>آخر الأخبار</h2>
+              <p>أخبار عالمية ومحلية في السودان من مصادر موثوقة — تُحدَّث تلقائيًا</p>
             </div>
-            <a class="section-more" href="#/trending">كل الرائج ←</a>
+            <a class="section-more" href="#/trending">كل الأخبار ←</a>
           </div>
           <div class="trending-grid" data-trending-root data-trending-compact="1">
-            ${trendPanel("world", "عالميًا", "أبرز المواضيع المتداولة حول العالم", "globe")}
-            ${trendPanel("sudan", "في السودان", "آخر المواضيع الرائجة محليًا", "pin")}
+            ${trendPanel("world", "عالميًا", "أحدث الأخبار الدولية من مصادر موثوقة", "globe")}
+            ${trendPanel("sudan", "في السودان", "آخر أخبار السودان من مصادر محلية ودولية", "pin")}
           </div>
           <div class="trending-foot">
             <span class="trending-updated" data-trending-updated>جارٍ التحديث...</span>
@@ -290,20 +316,20 @@
   }
 
   function viewTrending() {
-    document.title = `الرائج الآن — ${SITE.name}`;
+    document.title = `آخر الأخبار — ${SITE.name}`;
     return `
-      ${pageHead("الرائج الآن", "آخر المواضيع الرائجة عالميًا ومحليًا في السودان — قائمة تُحدَّث تلقائيًا من مصادر إخبارية عربية.", "الرائج الآن")}
-      <section class="section" style="padding-top:0">
+      ${pageHead("آخر الأخبار", "أحدث الأخبار العالمية والمحلية في السودان من مصادر موثوقة، تُعرض مختصرة مع ذكر المصدر وتُحدَّث تلقائيًا.", "الأخبار")}
+      <section class="section" data-style="padding-top:0">
         <div class="wrap">
           <div class="trending-grid" data-trending-root>
-            ${trendPanel("world", "عالميًا", "أبرز المواضيع المتداولة حول العالم", "globe")}
-            ${trendPanel("sudan", "في السودان", "آخر المواضيع الرائجة محليًا", "pin")}
+            ${trendPanel("world", "عالميًا", "أحدث الأخبار الدولية من مصادر موثوقة", "globe")}
+            ${trendPanel("sudan", "في السودان", "آخر أخبار السودان من مصادر محلية ودولية", "pin")}
           </div>
           <div class="trending-foot">
             <span class="trending-updated" data-trending-updated>جارٍ التحديث...</span>
             ${trendRefreshButton()}
           </div>
-          <p class="trending-note">المصدر: Google News — تُحدَّث القائمة تلقائيًا كل بضع دقائق، والروابط تفتح في نافذة جديدة.</p>
+          <p class="trending-note">المصادر: الجزيرة نت، BBC عربي، DW عربية، فرانس 24، راديو دبنقا، دارفور24، كوش نيوز. تُعرض الأخبار مختصرة داخل الموقع مع ذكر المصدر دون روابط خارجية مباشرة، وتُحدَّث تلقائيًا كل بضع دقائق.</p>
         </div>
       </section>`;
   }
@@ -333,19 +359,53 @@
   }
 
   function trendItem(it) {
-    const link = /^https?:\/\//i.test(it.link || "") ? it.link : "#/trending";
     const rank = Number(it.rank) || 0;
+    const summary = it.summary ? `<p class="trending-summary">${esc(it.summary)}</p>` : "";
     return `
       <li class="trending-item${rank > 0 && rank <= 3 ? " is-top" : ""}">
         <span class="trending-rank" aria-hidden="true">${rank || "•"}</span>
         <div class="trending-copy">
-          <a href="${esc(link)}" target="_blank" rel="noopener">${esc(it.title || "")}</a>
+          <h3 class="trending-headline">${esc(it.title || "")}</h3>
+          ${summary}
           <div class="trending-meta">
-            <span class="trending-source">${esc(it.source || "Google News")}</span>
+            <span class="trending-source">${esc(it.source || "مصدر إخباري")}</span>
             ${it.publishedAt ? `<span>·</span><span>${esc(timeAgo(it.publishedAt))}</span>` : ""}
           </div>
         </div>
       </li>`;
+  }
+
+  function renderTicker(data) {
+    const ticker = $("#newsTicker");
+    const track = $("#newsTickerTrack");
+    if (!ticker || !track) return;
+    let closed = false;
+    try { closed = sessionStorage.getItem("newsTickerClosed") === "1"; } catch (e) { /* ignore */ }
+    if (closed) {
+      ticker.hidden = true;
+      document.body.classList.remove("ticker-visible");
+      return;
+    }
+    const seen = new Set();
+    const items = [...(data.world || []), ...(data.sudan || [])]
+      .filter((it) => it && it.title)
+      .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")))
+      .filter((it) => {
+        const key = it.title.replace(/\s+/g, " ").toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 10);
+    if (!items.length) {
+      ticker.hidden = true;
+      document.body.classList.remove("ticker-visible");
+      return;
+    }
+    const html = items.map((it) => `<span class="ticker-item"><span class="ticker-title">${esc(it.title)}</span><span class="ticker-source">${esc(it.source || "")}</span></span>`).join("");
+    track.innerHTML = `<div class="ticker-group">${html}</div><div class="ticker-group" aria-hidden="true">${html}</div>`;
+    ticker.hidden = false;
+    document.body.classList.add("ticker-visible");
   }
 
   function renderTrending(data) {
@@ -356,30 +416,31 @@
         if (!body) return;
         const items = Array.isArray(data[scope]) ? data[scope] : [];
         body.innerHTML = items.length
-          ? `<ol class="trending-list">${items.slice(0, compact ? 5 : 12).map(trendItem).join("")}</ol>`
+          ? `<ol class="trending-list">${items.slice(0, compact ? 4 : 12).map(trendItem).join("")}</ol>`
           : `<div class="trending-empty">لا توجد مواضيع متاحة حاليًا في هذا القسم.</div>`;
       });
     });
     const updated = data.updatedAt ? fmtDateTime(data.updatedAt) : "—";
     $$("[data-trending-updated]").forEach((el) => { el.textContent = "آخر تحديث: " + updated; });
+    renderTicker(data);
   }
 
   function renderTrendingError() {
     $$("[data-trending-body]").forEach((body) => {
-      body.innerHTML = `<div class="trending-empty">تعذّر جلب المواضيع الرائجة الآن.<br />تحقق من اتصالك ثم اضغط «تحديث».</div>`;
+      body.innerHTML = `<div class="trending-empty">تعذّر جلب الأخبار الآن.<br />تحقق من اتصالك ثم اضغط «تحديث».</div>`;
     });
     $$("[data-trending-updated]").forEach((el) => { el.textContent = "تعذّر التحديث"; });
   }
 
   async function loadTrending(force = false) {
-    if (!$("[data-trending-root]")) return;
+    if (!$("[data-trending-root]") && !$("#newsTicker")) return;
     const now = Date.now();
     if (!force && trendCache.data && now - trendCache.at < TREND_CACHE_MS) {
       renderTrending(trendCache.data);
       return;
     }
     $$("[data-trending-body]").forEach((body) => {
-      body.innerHTML = `<div class="trending-empty">جارٍ جلب آخر المواضيع...</div>`;
+      body.innerHTML = `<div class="trending-empty">جارٍ جلب آخر الأخبار...</div>`;
     });
     try {
       const res = await fetch("/api/trending" + (force ? "?fresh=1" : ""), {
@@ -397,7 +458,10 @@
   }
 
   function initTrending() {
-    if ($("[data-trending-root]")) loadTrending(false);
+    if ($("[data-trending-root]")) return loadTrending(false);
+    let closed = false;
+    try { closed = sessionStorage.getItem("newsTickerClosed") === "1"; } catch (e) { /* ignore */ }
+    if ($("#newsTicker") && !closed) loadTrending(false);
   }
 
   function viewCategory(slug) {
@@ -407,7 +471,7 @@
     document.title = `${c.name} — ${SITE.name}`;
     return `
       ${pageHead(c.name, `كل المقالات في قسم ${c.name}`, c.name)}
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap content-layout">
           <div>
             ${list.length
@@ -439,13 +503,13 @@
         <div class="wrap post-layout">
           <div class="article-main">
             <article class="post-article article-paper">
-              <a class="article-kicker" href="#/category/${c.slug}" style="color:${c.color}">${esc(c.name)}</a>
+              <a class="article-kicker" href="#/category/${c.slug}" data-style="color:${c.color}">${esc(c.name)}</a>
               <h1 class="article-title">${esc(p.title)}</h1>
               <p class="article-lead">${esc(p.excerpt)}</p>
               <figure class="article-figure">
                 ${p.cover
                   ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" class="post-cover" />`
-                  : `<div class="article-figure-fallback" style="background:${gradientFor(p.cat)}"><img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" /></div>`}
+                  : `<div class="article-figure-fallback" data-style="background:${gradientFor(p.cat)}"><img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" /></div>`}
                 <figcaption class="article-caption">${esc(p.cover_caption || `صورة توضيحية — ${c.name}`)}</figcaption>
               </figure>
               <div class="article-byline">
@@ -485,7 +549,7 @@
                   </div>
                   <textarea name="body" rows="4" placeholder="اكتب تعليقك هنا..." required minlength="2" maxlength="3000"></textarea>
                   <button type="submit" class="comment-submit">إرسال التعليق</button>
-                  <p class="comments-muted" style="margin-top:6px">سيظهر التعليق بعد موافقة الإدارة.</p>
+                  <p class="comments-muted" data-style="margin-top:6px">سيظهر التعليق بعد موافقة الإدارة.</p>
                 </form>
               </section>` : ""}
 
@@ -496,7 +560,7 @@
             </article>
 
             ${rel.length ? `
-            <div style="margin-top:34px">
+            <div data-style="margin-top:34px">
               <div class="section-head">
                 <div>
                   <h2>مقالات ذات صلة</h2>
@@ -572,7 +636,7 @@ console.log("مرحبًا من " + site);</code></pre>
             </article>
           </div>
 
-          <div class="section-head" style="margin-top:44px">
+          <div class="section-head" data-style="margin-top:44px">
             <div>
               <h2>مشاريع GitHub مفتوحة المصدر</h2>
               <p>مصادر موثوقة لتطوير مواقع أسرع وأخف</p>
@@ -615,7 +679,7 @@ console.log("مرحبًا من " + site);</code></pre>
     document.title = `${pg.title} — ${SITE.name}`;
     return `
       ${pageHead(pg.title, "", pg.title)}
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap post-layout">
           <div>
             <article class="post-article">
@@ -631,12 +695,12 @@ console.log("مرحبًا من " + site);</code></pre>
     document.title = `كل الأقسام — ${SITE.name}`;
     return `
       ${pageHead("كل الأقسام", "تصفّح جميع أقسام الموقع", "كل الأقسام")}
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap">
           <div class="values-grid">
             ${CATEGORIES.map((c) => `
-              <a class="value-card" href="#/category/${c.slug}" style="text-decoration:none;color:inherit">
-                <div class="value-mark" style="background:${c.color};color:#fff">${esc(c.name.slice(0, 1))}</div>
+              <a class="value-card" href="#/category/${c.slug}" data-style="text-decoration:none;color:inherit">
+                <div class="value-mark" data-style="background:${c.color};color:#fff">${esc(c.name.slice(0, 1))}</div>
                 <h3>${esc(c.name)}</h3>
                 <p>${catCount(c.slug)} مقالًا منشورًا في هذا القسم.</p>
               </a>`).join("")}
@@ -655,7 +719,7 @@ console.log("مرحبًا من " + site);</code></pre>
     });
     return `
       ${pageHead("نتائج البحث", q ? `نتائج البحث عن: ${q}` : "اكتب كلمة للبحث", "بحث")}
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap content-layout">
           <div>
             ${res.length
@@ -671,7 +735,7 @@ console.log("مرحبًا من " + site);</code></pre>
     document.title = `عن الموقع — ${SITE.name}`;
     return `
       ${pageHead("عن الموقع", "من نحن وما الذي نقدّمه", "عن الموقع")}
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap">
           <div class="about-card">
             <div class="about-logo"><img src="${esc(SITE.logoUrl || "img/logo.jpg")}" alt="شعار محمد إسماعيل" width="200" height="200" /></div>
@@ -712,7 +776,7 @@ console.log("مرحبًا من " + site);</code></pre>
     document.title = `تواصل معنا — ${SITE.name}`;
     return `
       ${pageHead("تواصل معنا", "يسعدنا استقبال اقتراحاتك واستفساراتك", "تواصل معنا")}
-      <section class="section" style="padding-top:0">
+      <section class="section" data-style="padding-top:0">
         <div class="wrap">
           <div class="contact-grid">
             <div class="contact-card">
@@ -948,6 +1012,15 @@ console.log("مرحبًا من " + site);</code></pre>
       e.preventDefault();
       loadTrending(true);
     });
+    const tickerClose = $("#newsTickerClose");
+    if (tickerClose) {
+      tickerClose.addEventListener("click", () => {
+        const ticker = $("#newsTicker");
+        if (ticker) ticker.hidden = true;
+        document.body.classList.remove("ticker-visible");
+        try { sessionStorage.setItem("newsTickerClosed", "1"); } catch (e) { /* ignore */ }
+      });
+    }
 
     const searchBar = $("#searchBar");
     const searchInput = $("#searchInput");

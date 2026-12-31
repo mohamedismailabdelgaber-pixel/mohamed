@@ -575,7 +575,7 @@ var NAV = [
     "href": "#/"
   },
   {
-    "label": "الرائج الآن",
+    "label": "الأخبار",
     "href": "#/trending"
   },
   {

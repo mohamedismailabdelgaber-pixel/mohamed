@@ -593,11 +593,30 @@
       syncThemeColor();
     });
 
-    $("#menuToggle").addEventListener("click", () => {
-      const nav = $("#mainNav");
-      const open = nav.classList.toggle("open");
-      $("#menuToggle").setAttribute("aria-expanded", String(open));
+    const navMenu = $("#mainNav");
+    const menuToggle = $("#menuToggle");
+    const closeDropdown = () => {
+      if (!navMenu.classList.contains("open")) return;
+      navMenu.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("menu-open");
+    };
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = navMenu.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(open));
       document.body.classList.toggle("menu-open", open);
+    });
+    document.addEventListener("click", (e) => {
+      if (!navMenu.classList.contains("open")) return;
+      if (navMenu.contains(e.target) && e.target.closest("a")) return closeDropdown();
+      if (!navMenu.contains(e.target) && !menuToggle.contains(e.target)) closeDropdown();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navMenu.classList.contains("open")) {
+        closeDropdown();
+        menuToggle.focus();
+      }
     });
 
     const searchBar = $("#searchBar");

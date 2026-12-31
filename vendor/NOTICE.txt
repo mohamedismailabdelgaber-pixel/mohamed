@@ -4,5 +4,7 @@ Vendored open-source assets used by محمد للشروحات
   Files: prism.js, prism.css
 - Vanilla-Tilt.js 1.8.1 — https://github.com/micku7zu/vanilla-tilt.js — MIT License
   File: vanilla-tilt.min.js
+- Lucide icons — https://github.com/lucide-icons/lucide — ISC License
+  Selected SVG paths are inlined in js/app.js.
 
 Both libraries are loaded locally from this directory (no third-party runtime CDN).

@@ -1472,7 +1472,22 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 }
 
 /* Honeypot field (hidden from humans, visible to bots) */
-.comment-hp { position: absolute !important; left: -9999px !important; top: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.comment-hp {
+  position: absolute !important;
+  inset-inline-start: 0 !important;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 
 
 /* ---------- Editorial article style (news-style layout) ---------- */
